@@ -1,0 +1,25 @@
+[Wed Dec 30 07:55:54 UTC 2026] === TBRM_qwenmath_n4_seed3407 step 760 -> /workspace/1/eval_results/TBRM_qwenmath_n4_seed3407_step760 ===
+[Wed Dec 30 07:55:54 UTC 2026] merging FSDP -> HF
+[Wed Dec 30 07:58:09 UTC 2026] running eval
+[Wed Dec 30 08:03:22 UTC 2026] DONE TBRM_qwenmath_n4_seed3407 760
+  aime2024: mean@32=20.8333% pass@32=53.3333%
+  aime2025: mean@32=8.4375% pass@32=26.6667%
+[Wed Dec 30 08:03:22 UTC 2026] === BRM_qwenmath_16_n4_seed3407 step 760 -> /workspace/1/eval_results/BRM_qwenmath_16_n4_seed3407_step760 ===
+[Wed Dec 30 08:03:22 UTC 2026] merging FSDP -> HF
+[Wed Dec 30 08:05:40 UTC 2026] running eval
+[Wed Dec 30 08:10:52 UTC 2026] DONE BRM_qwenmath_16_n4_seed3407 760
+  aime2024: mean@32=21.1458% pass@32=50.0000%
+  aime2025: mean@32=9.4792% pass@32=33.3333%
+[Wed Dec 30 08:10:52 UTC 2026] === LambdaBRM_qwenmath_16_n4_lambda0.5_seed3407 step 800 -> /workspace/1/eval_results/LambdaBRM_qwenmath_16_n4_lambda0.5_seed3407_step800 ===
+[Wed Dec 30 08:10:52 UTC 2026] merging FSDP -> HF
+[Wed Dec 30 08:14:30 UTC 2026] running eval
+[Wed Dec 30 08:21:25 UTC 2026] DONE LambdaBRM_qwenmath_16_n4_lambda0.5_seed3407 800
+  aime2024: mean@32=20.6250% pass@32=53.3333%
+  aime2025: mean@32=9.1667% pass@32=40.0000%
+[Wed Dec 30 08:21:26 UTC 2026] === LambdaBRM_qwenmath_16_n4_lambda1.5_seed3407 step 800 -> /workspace/1/eval_results/LambdaBRM_qwenmath_16_n4_lambda1.5_seed3407_step800 ===
+[Wed Dec 30 08:21:26 UTC 2026] merging FSDP -> HF
+[Wed Dec 30 08:24:56 UTC 2026] running eval
+[Wed Dec 30 08:31:29 UTC 2026] DONE LambdaBRM_qwenmath_16_n4_lambda1.5_seed3407 800
+  aime2024: mean@32=21.5625% pass@32=53.3333%
+  aime2025: mean@32=9.8958% pass@32=33.3333%
+[Wed Dec 30 08:31:29 UTC 2026] ALL DONE

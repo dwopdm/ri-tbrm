@@ -1,0 +1,50 @@
+[
+  {
+    "seed": "seed42",
+    "name": "BRM_seed42_original",
+    "ckpt": "/workspace/1/BRM/global_step_800/hf_model",
+    "AIME2024": 18.854166666666668,
+    "AIME2025": 9.583333333333334,
+    "AMC23": 62.5,
+    "MATH500": 56.99999999999999,
+    "MinervaMath": 18.38235294117647,
+    "OlympiadBench": 27.85185185185185,
+    "avg6": 32.36195079883805
+  },
+  {
+    "seed": "seed42",
+    "name": "BRM_qwenmath_n4",
+    "ckpt": "BRM_qwenmath_n4/global_step_800",
+    "AIME2024": 21.770833333333332,
+    "AIME2025": 8.541666666666666,
+    "AMC23": 67.5,
+    "MATH500": 58.8,
+    "MinervaMath": 17.27941176470588,
+    "OlympiadBench": 28.888888888888886,
+    "avg6": 33.79680010893246
+  },
+  {
+    "seed": "seed42",
+    "name": "BRM_qwenmath_16_n4",
+    "ckpt": "BRM_qwenmath_16_n4/global_step_800",
+    "AIME2024": 21.041666666666668,
+    "AIME2025": 8.333333333333332,
+    "AMC23": 60.0,
+    "MATH500": 59.4,
+    "MinervaMath": 18.014705882352942,
+    "OlympiadBench": 27.555555555555557,
+    "avg6": 32.390876906318084
+  },
+  {
+    "seed": "seed1234",
+    "name": "BRM_qwenmath_16_n4_seed1234",
+    "ckpt": "BRM_qwenmath_16_n4_seed1234/global_step_800",
+    "AIME2024": 20.520833333333332,
+    "AIME2025": 9.479166666666666,
+    "AMC23": 55.00000000000001,
+    "MATH500": 58.599999999999994,
+    "MinervaMath": 17.27941176470588,
+    "OlympiadBench": 26.962962962962962,
+    "avg6": 31.307062454611472
+  }
+]

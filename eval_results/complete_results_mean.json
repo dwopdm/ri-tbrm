@@ -1,0 +1,123 @@
+[
+  {
+    "seed": 42,
+    "method": "TBRM",
+    "step": 800,
+    "AIME2024": 21.5625,
+    "AIME2025": 8.3333,
+    "AMC23": 60.0,
+    "MATH500": 58.8,
+    "MinervaMath": 16.1765,
+    "OlympiadBench": 27.8519
+  },
+  {
+    "seed": 42,
+    "method": "REVAL",
+    "step": 800,
+    "AIME2024": 20.9375,
+    "AIME2025": 8.75,
+    "AMC23": 57.5,
+    "MATH500": 58.8,
+    "MinervaMath": 16.1765,
+    "OlympiadBench": 27.1111
+  },
+  {
+    "seed": 42,
+    "method": "BRM",
+    "step": 800,
+    "AIME2024": 21.0417,
+    "AIME2025": 8.3333,
+    "AMC23": 60.0,
+    "MATH500": 59.4,
+    "MinervaMath": 18.0147,
+    "OlympiadBench": 27.5556
+  },
+  {
+    "seed": 1234,
+    "method": "TBRM",
+    "step": 700,
+    "AIME2024": 21.1458,
+    "AIME2025": 8.6458,
+    "AMC23": 60.0,
+    "MATH500": 58.4,
+    "MinervaMath": 18.0147,
+    "OlympiadBench": 26.2222
+  },
+  {
+    "seed": 1234,
+    "method": "REVAL",
+    "step": 800,
+    "AIME2024": 21.9792,
+    "AIME2025": 8.6458,
+    "AMC23": 55.0,
+    "MATH500": 57.8,
+    "MinervaMath": 16.1765,
+    "OlympiadBench": 26.5185
+  },
+  {
+    "seed": 1234,
+    "method": "BRM",
+    "step": 800,
+    "AIME2024": 20.5208,
+    "AIME2025": 9.4792,
+    "AMC23": 55.0,
+    "MATH500": 58.6,
+    "MinervaMath": 17.2794,
+    "OlympiadBench": 26.963
+  },
+  {
+    "seed": 3407,
+    "method": "TBRM",
+    "step": 760,
+    "AIME2024": 20.8333,
+    "AIME2025": 8.4375,
+    "AMC23": 55.0,
+    "MATH500": 59.0,
+    "MinervaMath": 16.9118,
+    "OlympiadBench": 28.0
+  },
+  {
+    "seed": 3407,
+    "method": "REVAL",
+    "step": 780,
+    "AIME2024": 19.5833,
+    "AIME2025": 8.3333,
+    "AMC23": 62.5,
+    "MATH500": 58.8,
+    "MinervaMath": 19.4853,
+    "OlympiadBench": 28.8889
+  },
+  {
+    "seed": 3407,
+    "method": "BRM",
+    "step": 760,
+    "AIME2024": 21.1458,
+    "AIME2025": 9.4792,
+    "AMC23": 65.0,
+    "MATH500": 58.6,
+    "MinervaMath": 17.2794,
+    "OlympiadBench": 29.1852
+  },
+  {
+    "seed": 3407,
+    "method": "LambdaBRM-0.5",
+    "step": 800,
+    "AIME2024": 20.625,
+    "AIME2025": 9.1667,
+    "AMC23": 62.5,
+    "MATH500": 59.2,
+    "MinervaMath": 18.3824,
+    "OlympiadBench": 27.5556
+  },
+  {
+    "seed": 3407,
+    "method": "LambdaBRM-1.5",
+    "step": 800,
+    "AIME2024": 21.5625,
+    "AIME2025": 9.8958,
+    "AMC23": 65.0,
+    "MATH500": 61.0,
+    "MinervaMath": 16.5441,
+    "OlympiadBench": 29.3333
+  }
+]

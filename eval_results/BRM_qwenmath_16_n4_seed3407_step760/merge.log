@@ -1,0 +1,13 @@
+W1230 08:04:41.613000 41944 site-packages/torch/distributed/device_mesh.py:385] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+config: ModelMergerConfig(operation='merge', backend='fsdp', target_dir='/workspace/1/eval_results/BRM_qwenmath_16_n4_seed3407_step760/hf_model', hf_upload_path=None, private=False, test_hf_dir=None, tie_word_embedding=False, trust_remote_code=False, is_value_model=False, local_dir='/workspace/1/BRM_qwenmath_16_n4_seed3407/global_step_760/actor', hf_model_config_path='/workspace/1/BRM_qwenmath_16_n4_seed3407/global_step_760/actor/huggingface', hf_upload=False, use_cpu_initialization=False)
+Got device mesh tensor([0, 1, 2, 3], dtype=torch.int32), mesh_dim_names ('fsdp',)
+Processing model shards with 4 (4,) in total
+Loading 4 FSDP shards:   0%|          | 0/4 [00:00<?, ?it/s]W1230 08:04:44.259000 41944 site-packages/torch/distributed/device_mesh.py:385] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1230 08:04:44.279000 41944 site-packages/torch/distributed/device_mesh.py:385] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1230 08:04:44.290000 41944 site-packages/torch/distributed/device_mesh.py:385] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+W1230 08:04:44.305000 41944 site-packages/torch/distributed/device_mesh.py:385] It seems like pickling/unpickling of the DeviceMesh occurred before the PGs were created. This will cause PG lookup to fail when torch.compile is enabled
+Loading 4 FSDP shards:  25%|██▌       | 1/4 [00:03<00:09,  3.19s/it]Loading 4 FSDP shards:  50%|█████     | 2/4 [00:03<00:02,  1.44s/it]Loading 4 FSDP shards: 100%|██████████| 4/4 [00:03<00:00,  1.17it/s]
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+Saving model to /workspace/1/eval_results/BRM_qwenmath_16_n4_seed3407_step760/hf_model
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.21s/it]Writing model shards: 100%|██████████| 1/1 [00:10<00:00, 10.21s/it]
+Saving tokenizer to /workspace/1/eval_results/BRM_qwenmath_16_n4_seed3407_step760/hf_model

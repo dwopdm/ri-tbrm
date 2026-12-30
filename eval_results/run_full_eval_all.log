@@ -1,0 +1,34 @@
+[Wed Dec 30 08:32:41 UTC 2026] === START TBRM_qwenmath_n4_seed42_step800 (seed=42 aime_mode=auto) ===
+[Wed Dec 30 08:40:16 UTC 2026] DONE TBRM_qwenmath_n4_seed42_step800
+  AIME24=21.56 AIME25=8.33 amc23=60.00 math500=58.80 minerva=16.18 olympiad=27.85
+[Wed Dec 30 08:40:16 UTC 2026] === START REVAL_qwenmath_n4_seed42_step800 (seed=42 aime_mode=auto) ===
+[Wed Dec 30 08:47:35 UTC 2026] DONE REVAL_qwenmath_n4_seed42_step800
+  AIME24=20.94 AIME25=8.75 amc23=57.50 math500=58.80 minerva=16.18 olympiad=27.11
+[Wed Dec 30 08:47:35 UTC 2026] === START BRM_qwenmath_16_n4_seed42_step800 (seed=42 aime_mode=auto) ===
+[Wed Dec 30 08:54:57 UTC 2026] DONE BRM_qwenmath_16_n4_seed42_step800
+  AIME24=21.04 AIME25=8.33 amc23=60.00 math500=59.40 minerva=18.01 olympiad=27.56
+[Wed Dec 30 08:54:58 UTC 2026] === START TBRM_qwenmath_n4_seed1234_step700 (seed=1234 aime_mode=auto) ===
+[Wed Dec 30 09:02:19 UTC 2026] DONE TBRM_qwenmath_n4_seed1234_step700
+  AIME24=21.15 AIME25=8.65 amc23=60.00 math500=58.40 minerva=18.01 olympiad=26.22
+[Wed Dec 30 09:02:20 UTC 2026] === START REVAL_qwenmath_n4_seed1234_step800 (seed=1234 aime_mode=auto) ===
+[Wed Dec 30 09:09:44 UTC 2026] DONE REVAL_qwenmath_n4_seed1234_step800
+  AIME24=21.98 AIME25=8.65 amc23=55.00 math500=57.80 minerva=16.18 olympiad=26.52
+[Wed Dec 30 09:09:44 UTC 2026] === START BRM_qwenmath_16_n4_seed1234_step800 (seed=1234 aime_mode=auto) ===
+[Wed Dec 30 09:17:03 UTC 2026] DONE BRM_qwenmath_16_n4_seed1234_step800
+  AIME24=20.52 AIME25=9.48 amc23=55.00 math500=58.60 minerva=17.28 olympiad=26.96
+[Wed Dec 30 09:17:04 UTC 2026] === START TBRM_qwenmath_n4_seed3407_step760 (seed=3407 aime_mode=skip) ===
+[Wed Dec 30 09:21:36 UTC 2026] DONE TBRM_qwenmath_n4_seed3407_step760
+  AIME24=20.83 AIME25=8.44 amc23=55.00 math500=59.00 minerva=16.91 olympiad=28.00
+[Wed Dec 30 09:21:36 UTC 2026] === START REVAL_qwenmath_n4_seed3407_step780 (seed=3407 aime_mode=skip) ===
+[Wed Dec 30 09:26:08 UTC 2026] DONE REVAL_qwenmath_n4_seed3407_step780
+  AIME24=19.58 AIME25=8.33 amc23=62.50 math500=58.80 minerva=19.49 olympiad=28.89
+[Wed Dec 30 09:26:08 UTC 2026] === START BRM_qwenmath_16_n4_seed3407_step760 (seed=3407 aime_mode=skip) ===
+[Wed Dec 30 09:30:37 UTC 2026] DONE BRM_qwenmath_16_n4_seed3407_step760
+  AIME24=21.15 AIME25=9.48 amc23=65.00 math500=58.60 minerva=17.28 olympiad=29.19
+[Wed Dec 30 09:30:37 UTC 2026] === START LambdaBRM_qwenmath_16_n4_lambda0.5_seed3407_step800 (seed=3407 aime_mode=skip) ===
+[Wed Dec 30 09:35:09 UTC 2026] DONE LambdaBRM_qwenmath_16_n4_lambda0.5_seed3407_step800
+  AIME24=20.62 AIME25=9.17 amc23=62.50 math500=59.20 minerva=18.38 olympiad=27.56
+[Wed Dec 30 09:35:10 UTC 2026] === START LambdaBRM_qwenmath_16_n4_lambda1.5_seed3407_step800 (seed=3407 aime_mode=skip) ===
+[Wed Dec 30 09:39:38 UTC 2026] DONE LambdaBRM_qwenmath_16_n4_lambda1.5_seed3407_step800
+  AIME24=21.56 AIME25=9.90 amc23=65.00 math500=61.00 minerva=16.54 olympiad=29.33
+[Wed Dec 30 09:39:38 UTC 2026] ALL FULL EVAL DONE

@@ -1,0 +1,22 @@
+{
+  "amc23": {
+    "mean": 0.6,
+    "correct": 24,
+    "total": 40
+  },
+  "math500": {
+    "mean": 0.584,
+    "correct": 292,
+    "total": 500
+  },
+  "minerva": {
+    "mean": 0.1801470588235294,
+    "correct": 49,
+    "total": 272
+  },
+  "olympiad": {
+    "mean": 0.26222222222222225,
+    "correct": 177,
+    "total": 675
+  }
+}

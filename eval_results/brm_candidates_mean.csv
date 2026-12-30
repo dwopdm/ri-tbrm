@@ -1,0 +1,5 @@
+seed,name,ckpt,AIME2024,AIME2025,AMC23,MATH500,MinervaMath,OlympiadBench,avg6
+seed42,BRM_seed42_original,/workspace/1/BRM/global_step_800/hf_model,18.8542,9.5833,62.5,57.0,18.3824,27.8519,32.362
+seed42,BRM_qwenmath_n4,BRM_qwenmath_n4/global_step_800,21.7708,8.5417,67.5,58.8,17.2794,28.8889,33.7968
+seed42,BRM_qwenmath_16_n4,BRM_qwenmath_16_n4/global_step_800,21.0417,8.3333,60.0,59.4,18.0147,27.5556,32.3909
+seed1234,BRM_qwenmath_16_n4_seed1234,BRM_qwenmath_16_n4_seed1234/global_step_800,20.5208,9.4792,55.0,58.6,17.2794,26.963,31.3071

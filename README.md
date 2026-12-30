@@ -338,7 +338,32 @@ python custom_eval.py --model_path /path/to/hf_model --benchmarks amc olympiad \
     --output_dir /workspace/1/eval_results/my_eval
 ```
 
-评测结果 JSON / 日志 / 图表已保留在 `eval_results/`、`plots_all_runs/`、
+### 4.1 统一评测脚本、数据集与汇总结果
+
+本轮 `seed42 / seed1234 / seed3407` 全量评测所用代码和文件也保存在仓库中：
+
+- 统一评测脚本（AIME24/25 val 协议 + AMC23 / MATH500 / MinervaMath / OlympiadBench 4 个
+  pass@1 benchmark）：`eval_results/run_eval_full.py`
+- 最早的 AIME-only val 评测脚本：
+  `eval_results/REVAL_qwenmath_n4_seed3407_step780/run_eval_val_protocol.py`
+- 批量运行脚本：
+  - `eval_results/run_val_all_seed3407.sh`：seed3407 各运行的 AIME 评测
+  - `eval_results/run_full_eval_all.sh`：seed42 / seed1234 / seed3407 全量评测
+  - `eval_results/run_extra_brm_candidates.sh`：seed42 BRM 其他候选权重评测
+- 评测数据集：
+  - AIME2024：`eval_results/aime24_test.parquet`（原路径 `/workspace/test.parquet`）
+  - AIME2025：`eval_results/REVAL_qwenmath_n4_seed3407_step780/aime25_test.parquet`
+  - AMC23 / MATH500 / MinervaMath / OlympiadBench：
+    `eval_results/pass1_benchmarks_trainprompt.parquet`（由
+    `/workspace/TBRM_official_eval/eval_data_aligned/*_trainprompt.parquet` 合并）
+- 汇总结果：
+  - `eval_results/latest_results_summary.csv` / `.json`
+  - `eval_results/complete_results_mean.csv` / `.json`
+  - `eval_results/brm_candidates_mean.csv` / `.json`
+- 各模型 checkpoint 的详细评测结果（`*_results.json`、`pass1_details.jsonl`、日志等）
+  保存在 `eval_results/<run>_step<step>/` 下；`hf_model/model.safetensors` 权重不包含在仓库中。
+
+评测结果 JSON / 日志 / 图表还保留在 `eval_results/`、`plots_all_runs/`、
 `logs/`、`outputs/` 和 `swanlog*` 目录中。
 
 ---
