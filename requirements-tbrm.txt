@@ -39,7 +39,7 @@ codetiming==1.4.0
 colorama==0.4.6
 colorful==0.5.8
 colorlog==6.12.0
-compressed-tensors==0.17.0
+compressed-tensors==0.19.0
 crcmod==1.7
 cryptography==49.0.0
 cuda-bindings==13.3.1
