@@ -148,7 +148,7 @@ networkx==3.6.1
 ninja==1.13.0
 nltk==3.10.3
 nodeenv==1.10.0
-numba==0.65.0
+numba==0.68.1
 numpy==2.4.6
 nvidia-cublas==13.1.0.3
 nvidia-cuda-cccl==13.3.3.4.1
