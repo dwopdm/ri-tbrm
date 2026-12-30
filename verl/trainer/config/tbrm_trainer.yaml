@@ -1,0 +1,91 @@
+# TBRM (Trajectory-level Bellman Residual Minimization) trainer config.
+#
+# TBRM is a critic-free RL objective: the policy's v_s1_lse (logsumexp over the
+# vocab of the logits predicting the first response token) is regressed onto the
+# trajectory-level reward. There is no critic, no GAE/advantage and no
+# old-log-prob computation; the KL against the reference policy is a metric only.
+#
+# The reference statistics (traj_level_rewards_ref / v_s1_lse_ref) are
+# PRECOMPUTED over the whole dataset (algorithm.ref_infer_k samples per prompt
+# from the reference policy) BEFORE training and persisted as extra float32
+# columns in the training parquet files (tbrm_ref_reward_mean /
+# tbrm_ref_v_s1_lse_mean). On subsequent runs the columns are detected and the
+# precompute is skipped (unless algorithm.ref_infer_overwrite=True).
+#
+# Entry point: python3 -m verl.trainer.main_tbrm
+# Example: examples/tbrm_trainer/run.sh
+
+defaults:
+  # inherit the full PPO trainer config, then apply the TBRM overrides below
+  - ppo_trainer
+  - _self_
+
+algorithm:
+  # TBRM is critic-free: no GAE/advantage, no KL in reward (KL is a metric only).
+  adv_estimator: none
+  use_kl_in_reward: False
+
+  # Reference statistics precompute (the ported change): k reference samples per
+  # prompt are generated BEFORE training and persisted into the training parquet
+  # files as tbrm_ref_reward_mean / tbrm_ref_v_s1_lse_mean columns.
+  ref_infer_k: 8
+  ref_infer_overwrite: False
+  # Generation backend for the precompute: "rollout" fans the requests out to
+  # the colocated vLLM/SGLang rollout servers (continuous batching + prompt
+  # prefix caching across the k samples; requires a fresh run with the actor's
+  # initial weights), "hf" falls back to HF generate on the FSDP ref worker.
+  ref_infer_backend: rollout
+  # Stage 1 of the two-stage flow: write the reference-statistics columns and
+  # exit without RL training (run the training separately afterwards).
+  ref_infer_only: False
+  # Max in-flight generation requests for the rollout-engine precompute.
+  ref_infer_gen_concurrency: 512
+  # Prompts per HF-generate chunk (only used by the "hf" fallback backend).
+  ref_infer_hf_chunk_prompts: 128
+  # Prompts per generation+scoring wave (rollout backend). Each completed wave
+  # (and each v_s1 forward chunk) is checkpointed into
+  # <train_file>.tbrm_ref_stats.pt, so an interrupted precompute RESUMES from
+  # where it stopped instead of restarting; delete the sidecar to force a
+  # full re-run.
+  ref_infer_wave_prompts: 2048
+  # Use simple 0/1 reward based on answer correctness instead of full reward manager.
+  ref_simple_reward: False
+
+  # Offline algorithm: during the precompute, persist the k sampled responses
+  # per prompt to offline_data_file (default <train_file>.tbrm_offline_responses.pt)
+  # so training can replay a fixed dataset instead of generating on-policy
+  # rollouts. Select the offline trainer with trainer.v1.trainer_mode=offline and
+  # actor_rollout_ref.rollout.agent.default_agent_loop=offline_agent.
+  offline_save_responses: False
+  # Also cache the reference log-probability of every stored response token in
+  # the sidecar (rollout-engine logprobs when ref_infer_backend=rollout, else
+  # backfilled with the ref FSDP worker). Once the sidecar is complete the
+  # offline trainer reads ref_log_prob from it and does not build the ref worker.
+  offline_save_ref_logprobs: True
+  offline_data_file: null
+  # Optional: write the ref-stat-augmented dataset to this NEW parquet (a copy of
+  # data.train_files + tbrm_ref_reward_mean / tbrm_ref_v_s1_lse_mean) instead of
+  # overwriting data.train_files in place. Point data.train_files at this file on
+  # later runs to reuse the columns and skip the precompute.
+  ref_stats_output_file: null
+  # Responses shorter than this (immediate EOS) are considered invalid: they are
+  # excluded from tbrm_ref_reward_mean and from the offline training dataset.
+  offline_min_response_length: 20
+  # A prompt is re-sampled until it has ref_infer_k VALID responses, up to
+  # ref_infer_k * offline_max_attempt_factor samples.
+  offline_max_attempt_factor: 10
+
+actor_rollout_ref:
+  actor:
+    # TBRM uses a single full-batch update per step (old TBRM semantics:
+    # actor_mini_batch_size == train_batch_size). Keep ppo_mini_batch_size equal
+    # to data.train_batch_size for exact old-TBRM loss normalization.
+    ppo_epochs: 1
+    # KL is a metric only in TBRM; never fold it into the loss.
+    use_kl_loss: False
+    entropy_coeff: 0
+
+trainer:
+  v1:
+    # select the registered TBRM trainer (verl/trainer/ppo/v1/tbrm_trainer.py)
+    trainer_mode: tbrm

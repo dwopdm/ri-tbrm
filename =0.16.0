@@ -1,0 +1,38 @@
+Requirement already satisfied: huggingface-hub in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (1.19.0)
+Collecting huggingface-hub
+  Using cached huggingface_hub-1.30.0-py3-none-any.whl.metadata (16 kB)
+Collecting click<9.0.0,>=8.4.2 (from huggingface-hub)
+  Using cached click-8.5.0-py3-none-any.whl.metadata (2.6 kB)
+Requirement already satisfied: filelock>=3.10.0 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from huggingface-hub) (3.29.4)
+Requirement already satisfied: fsspec>=2023.5.0 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from huggingface-hub) (2026.4.0)
+Collecting hf-xet<2.0.0,>=1.5.2 (from huggingface-hub)
+  Using cached hf_xet-1.6.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Requirement already satisfied: httpx<1,>=0.23.0 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from huggingface-hub) (0.28.1)
+Requirement already satisfied: packaging>=20.9 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from huggingface-hub) (25.0)
+Requirement already satisfied: pyyaml>=5.1 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from huggingface-hub) (6.0.3)
+Requirement already satisfied: tqdm>=4.42.1 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from huggingface-hub) (4.68.2)
+Requirement already satisfied: typing-extensions>=4.1.0 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from huggingface-hub) (4.15.0)
+Requirement already satisfied: anyio in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub) (4.13.0)
+Requirement already satisfied: certifi in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub) (2026.5.20)
+Requirement already satisfied: httpcore==1.* in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub) (1.0.9)
+Requirement already satisfied: idna in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from httpx<1,>=0.23.0->huggingface-hub) (3.18)
+Requirement already satisfied: h11>=0.16 in /workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub) (0.16.0)
+Using cached huggingface_hub-1.30.0-py3-none-any.whl (796 kB)
+Using cached click-8.5.0-py3-none-any.whl (125 kB)
+Using cached hf_xet-1.6.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.5 MB)
+Installing collected packages: hf-xet, click, huggingface-hub
+  Attempting uninstall: hf-xet
+    Found existing installation: hf-xet 1.5.1
+    Uninstalling hf-xet-1.5.1:
+      Successfully uninstalled hf-xet-1.5.1
+  Attempting uninstall: click
+    Found existing installation: click 8.4.1
+    Uninstalling click-8.4.1:
+      Successfully uninstalled click-8.4.1
+  Attempting uninstall: huggingface-hub
+    Found existing installation: huggingface_hub 1.19.0
+    Uninstalling huggingface_hub-1.19.0:
+      Successfully uninstalled huggingface_hub-1.19.0
+
+Successfully installed click-8.5.0 hf-xet-1.6.0 huggingface-hub-1.30.0
+WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.

@@ -1,0 +1,61 @@
+Diagnostic log bound to file: swanlog/run-20260912_020115-x77o2nxv/debug/debug.log
+2026-09-12 18:24:43.793 | ERROR    | swanlab.sdk.internal.pkg.safe:block:101 - record chunk upload failed, record_type='scalar': urllib3.exceptions.SSLError: [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/urllib3/connectionpool.py", line 842, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/session.py", line 37, in increment
+    new_retry = super().increment(*args, **kwargs)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/urllib3/util/retry.py", line 543, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='api.swanlab.cn', port=443): Max retries exceeded with url: /api/house/metrics (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)')))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/safe/__init__.py", line 98, in block
+    yield
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/transport/dispatch.py", line 78, in _upload_chunk
+    self._sender.upload(record_type, chunk)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/transport/sender.py", line 138, in upload
+    handler(records)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/transport/sender.py", line 175, in upload_scalar
+    upload_scalar(self._project_id, self._experiment_id, metrics=metrics)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/api/upload.py", line 125, in upload_scalar
+    client.post("/house/metrics", data, retries=0)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/client/__init__.py", line 59, in post
+    return _get_client().post(url, data=data, retries=retries, log_error=log_error)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/__init__.py", line 110, in post
+    return self.request("POST", url, json=data, retries=retries, log_error=log_error)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/__init__.py", line 103, in request
+    resp = self._session.request(method, full_url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/session.py", line 92, in request
+    return super().request(method, url, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/session.py", line 111, in send
+    response = super().send(request, **kwargs)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/session.py", line 75, in send
+    return super(TimeoutHTTPAdapter, adapter).send(request, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/requests/adapters.py", line 727, in send
+    raise SSLError(e, request=request)
+requests.exceptions.SSLError: HTTPSConnectionPool(host='api.swanlab.cn', port=443): Max retries exceeded with url: /api/house/metrics (Caused by SSLError(SSLEOFError(8, '[SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1010)')))
+2026-09-12 18:24:46.755 | WARNING  | swanlab.sdk.internal.core_python.transport.thread:warn:187 - Upload failed due to network or server issues, retrying automatically.

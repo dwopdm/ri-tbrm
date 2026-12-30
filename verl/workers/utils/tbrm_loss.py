@@ -1,0 +1,323 @@
+# Copyright 2024 Bytedance Ltd. and/or its affiliates
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""
+TBRM (Trajectory-level Bellman Residual Minimization) loss.
+
+Ported from verl/tbrm (commit c0deb75) to the V1 engine-worker architecture.
+
+TBRM is a critic-free RL objective: the policy's v_s1_lse (logsumexp over the
+vocab of the logits predicting the first response token) is regressed onto the
+trajectory-level reward. The reference-policy statistics
+(``traj_level_rewards_ref``, ``v_s1_lse_ref``) are precomputed by the trainer
+over the whole dataset (k samples per prompt from the reference policy) and
+attached to each training batch.
+
+The KL term against the reference log-probs is kept as a *metric only*; it is
+not part of the Bellman target (matching the committed TBRM implementation).
+"""
+
+import torch
+from tensordict import TensorDict
+
+from verl.utils import tensordict_utils as tu
+from verl.utils.metric import AggregationType, Metric
+from verl.utils.torch_functional import masked_mean, masked_sum
+from verl.workers.config import ActorConfig
+from verl.workers.utils.padding import no_padding_2_padding
+
+
+def compute_lse(logits: torch.Tensor) -> torch.Tensor:
+    """logsumexp over the vocab dimension (kept for API parity with verl.tbrm.core_algos)."""
+    assert len(logits.shape) == 2
+    return torch.logsumexp(logits, dim=1)
+
+
+def compute_policy_brm_loss(
+    log_prob,
+    ref_log_prob,
+    traj_level_rewards,
+    traj_level_rewards_ref,
+    v_s1_lse,
+    v_s1_lse_ref,
+    kl_coef,
+    eos_mask,
+    lambda_ref=1.0,
+):
+    """BRM Bellman-residual loss.
+
+    ``lambda_ref`` scales the reference trajectory-reward term.  The original
+    BRM loss is recovered with ``lambda_ref=1.0``; the lambda-BRM variant uses a
+    configurable value (e.g. 1.5 or 0.5):
+
+        value = kl_coef * (v_s1_lse - v_s1_lse_ref) + lambda_ref * traj_level_rewards_ref
+        loss  = (value - traj_level_rewards + kl_coef * kl) ** 2
+
+    KL is retained as a metric only; it is not part of the Bellman target.
+    """
+    assert log_prob.shape == ref_log_prob.shape == eos_mask.shape
+    kl = masked_sum(log_prob - ref_log_prob, eos_mask, axis=-1)
+    # KL is retained as a metric; it is not part of the Bellman target.
+    target = v_s1_lse - v_s1_lse_ref
+    losses = (kl_coef * target + lambda_ref * traj_level_rewards_ref - traj_level_rewards + kl_coef * kl) ** 2
+    return torch.mean(losses), torch.mean(kl)
+
+def compute_policy_tbrm_loss(
+    log_prob,
+    ref_log_prob,
+    traj_level_rewards,
+    v_s1_lse,
+    kl_coef,
+    eos_mask,
+    v_s1_lse_ref,
+    loss_type="tbrm",
+):
+    """TBRM Bellman-residual loss (verbatim from verl/tbrm/core_algos.py, commit c0deb75).
+
+    KL is retained as a metric only; it is not part of the Bellman target.
+    
+    Args:
+        loss_type: 'tbrm' (simplified, no ref stats) or 'reval' (uses v_s1_lse_ref)
+    """
+    assert log_prob.shape == ref_log_prob.shape == eos_mask.shape
+    kl = masked_sum(log_prob - ref_log_prob, eos_mask, axis=-1)
+    # KL is retained as a metric; it is not part of the Bellman target.
+    
+    if loss_type == "reval":
+        # REVAL loss: uses v_s1_lse_ref but different combination
+        assert v_s1_lse_ref is not None, "REVAL loss requires v_s1_lse_ref"
+        target = v_s1_lse - v_s1_lse_ref
+        losses = (kl_coef * target  - traj_level_rewards + kl_coef * kl) ** 2
+    else:
+        # TBRM loss: simplified, no ref stats
+        target = v_s1_lse
+        losses = (kl_coef * target  - traj_level_rewards + kl_coef * kl) ** 2
+    
+    return torch.mean(losses), torch.mean(kl)
+def compute_policy_reval_loss(
+    log_prob,
+    ref_log_prob,
+    traj_level_rewards,
+    v_s1_lse,
+    v_s1_lse_ref,
+    kl_coef,
+    eos_mask,
+):
+    """TBRM Bellman-residual loss (verbatim from verl/tbrm/core_algos.py, commit c0deb75).
+
+    KL is retained as a metric only; it is not part of the Bellman target.
+    """
+    assert log_prob.shape == ref_log_prob.shape == eos_mask.shape
+    kl = masked_sum(log_prob - ref_log_prob, eos_mask, axis=-1)
+    # KL is retained as a metric; it is not part of the Bellman target.
+    target = v_s1_lse - v_s1_lse_ref
+    losses = (kl_coef * target  - traj_level_rewards + kl_coef * kl) ** 2
+    return torch.mean(losses), torch.mean(kl)
+
+def extract_v_s1_lse(model_output_logsumexp, data: TensorDict) -> torch.Tensor:
+    """Per-sample v_s1_lse: logsumexp of the logits row predicting the FIRST response token.
+
+    ``model_output_logsumexp`` is the per-token logsumexp over the vocab
+    dimension (nested tensor over the full sequence). ``no_padding_2_padding``
+    left-shifts by one token and slices the response region, so its first
+    column is exactly the logits row predicting the first response token.
+    """
+    response_logsumexp = no_padding_2_padding(model_output_logsumexp, data)  # (bsz, max_response_len)
+    return response_logsumexp[:, 0]
+
+
+def tbrm_loss(config: ActorConfig, model_output, data: TensorDict, dp_group=None, kl_coef=None):
+    """TBRM loss following the ``ppo_loss`` contract.
+
+    Returns ``(loss, metrics)``. The loss is normalized over the global
+    mini-batch sample count (same convention as ``ppo_loss``'s global token
+    normalization), so the gradient accumulated across micro-batches and DP
+    ranks equals the gradient of the global mean.
+    """
+    if "logsumexp" not in model_output:
+        raise RuntimeError(
+            "tbrm_loss requires model_output['logsumexp']: set calculate_logsumexp=True "
+            "in the batch metadata before update_actor."
+        )
+
+    log_prob = no_padding_2_padding(model_output["log_probs"], data)
+    v_s1_lse = extract_v_s1_lse(model_output["logsumexp"], data)
+
+    # global batch info for loss aggregation (same convention as ppo_loss).
+    # Read BEFORE the field selection below (select drops non-tensor entries).
+    dp_size = data["dp_size"]
+    global_batch_size = data["global_batch_size"]
+    config.global_batch_info["dp_size"] = dp_size
+    config.global_batch_info["batch_num_tokens"] = data["batch_num_tokens"]
+    config.global_batch_info["global_batch_size"] = global_batch_size
+    config.global_batch_info["loss_scale_factor"] = config.loss_scale_factor
+
+    if (
+        dp_size > 1
+        or data["batch_num_tokens"] is not None
+        or global_batch_size is not None
+        or config.loss_scale_factor is not None
+    ):
+        metric_aggregation = AggregationType.SUM
+    else:
+        metric_aggregation = AggregationType.MEAN
+
+    metrics = {}
+
+    # kl_coef arrives via batch metadata; read it before the field selection below
+    # (select drops non-tensor entries).
+    if kl_coef is None:
+        kl_coef = tu.get_non_tensor_data(data=data, key="kl_coef", default=0.0)
+
+    # Get loss type from config (default to 'brm' for backward compatibility)
+    loss_type = getattr(config, 'tbrm_loss_type', 'brm')
+    # lambda-BRM keeps the BRM structure but scales the reference-reward term:
+    #   value = kl_coef * (v_s1_lse - v_s1_lse_ref) + lambda * traj_level_rewards_ref
+    # Original BRM is the lambda=1.0 special case.
+    #
+    # 'rollout_brm' is BRM whose reference statistics are NOT precomputed with
+    # the initial policy. Instead, the trainer freezes, per prompt, the reward
+    # mean of the first on-policy rollout group and the actor's v_s1_lse at that
+    # rollout, and persists both in the dataset:
+    #   value = kl_coef * (v_s1_lse - v_s1_lse_rollout) + rollout_reward_mean
+    # The anchor terms are then immutable; only v_s1_lse keeps moving with the
+    # policy. The loss form is identical to BRM (lambda_ref == 1).
+    lambda_brm_lambda = float(getattr(config, 'lambda_brm_lambda', 1.0))
+    lambda_ref = lambda_brm_lambda if loss_type == "lambda_brm" else 1.0
+    uses_ref_stats = loss_type in ("brm", "lambda_brm", "rollout_brm")
+
+    # Optional calibration fields added by the TBRM trainer
+    # (``_attach_tbrm_ref_stats``): per-prompt mean of the current rollout
+    # rewards and a mask that excludes synthetic padding rows. They are absent
+    # for trainers that build batches without these fields (e.g. off-policy),
+    # in which case the calibration metric is simply skipped.
+    calibration_fields = [
+        name for name in ("rollout_reward_group_mean", "metric_mask") if name in data.keys()
+    ]
+
+    # For 'brm' / 'lambda_brm' loss types, use the reference-statistics path.
+    if uses_ref_stats:
+        fields = [
+            "response_mask",
+            "ref_log_prob",
+            "traj_level_scores",
+            "traj_level_rewards_ref",
+            "v_s1_lse_ref",
+            *calibration_fields,
+        ]
+        data = data.select(*fields).to_padded_tensor()
+        response_mask = data["response_mask"].to(bool)
+        ref_log_prob = data["ref_log_prob"]
+        traj_level_rewards = data["traj_level_scores"]
+        traj_level_rewards_ref = data["traj_level_rewards_ref"]
+        v_s1_lse_ref = data["v_s1_lse_ref"]
+
+        loss, kl = compute_policy_brm_loss(
+            log_prob=log_prob,
+            ref_log_prob=ref_log_prob,
+            traj_level_rewards=traj_level_rewards,
+            traj_level_rewards_ref=traj_level_rewards_ref,
+            v_s1_lse=v_s1_lse,
+            v_s1_lse_ref=v_s1_lse_ref,
+            kl_coef=kl_coef,
+            eos_mask=response_mask,
+            lambda_ref=lambda_ref,
+        )
+    else:
+        # For 'tbrm' and 'reval' loss types, we still need ref_log_prob for KL metric
+        fields = ["response_mask", "ref_log_prob", "traj_level_scores", *calibration_fields]
+        if loss_type == "reval":
+            fields.append("v_s1_lse_ref")
+        data = data.select(*fields).to_padded_tensor()
+        response_mask = data["response_mask"].to(bool)
+        ref_log_prob = data["ref_log_prob"]
+        traj_level_rewards = data["traj_level_scores"]
+        v_s1_lse_ref = data["v_s1_lse_ref"] if "v_s1_lse_ref" in data.keys() else None
+
+        loss, kl = compute_policy_tbrm_loss(
+            log_prob=log_prob,
+            ref_log_prob=ref_log_prob,
+            traj_level_rewards=traj_level_rewards,
+            v_s1_lse=v_s1_lse,
+            kl_coef=kl_coef,
+            eos_mask=response_mask,
+            v_s1_lse_ref=v_s1_lse_ref,
+            loss_type=loss_type,
+        )
+
+    # Normalize over the global mini-batch sample count: each micro-batch
+    # contributes a partial sum, so the gradient accumulated across
+    # micro-batches and DP ranks is the gradient of the global mean.
+    if global_batch_size:
+        loss = loss * (data.shape[0] * dp_size / global_batch_size)
+
+    # NOTE: metric keys are bare — the trainer's _update_actor renames them with
+    # the "actor/" prefix (rename_dict(output["metrics"], "actor/")).
+    metrics["loss"] = Metric(value=loss.detach(), aggregation=metric_aggregation)
+    metrics["kl"] = Metric(value=kl.detach(), aggregation=AggregationType.MEAN)
+    metrics["v_s1_lse"] = Metric(value=v_s1_lse.detach().mean(), aggregation=AggregationType.MEAN)
+    if uses_ref_stats:
+        metrics["v_s1_lse_ref"] = Metric(value=v_s1_lse_ref.detach().mean(), aggregation=AggregationType.MEAN)
+    if loss_type == "lambda_brm":
+        metrics["lambda_brm_lambda"] = Metric(
+            value=v_s1_lse.new_tensor(float(lambda_brm_lambda)), aggregation=AggregationType.MEAN
+        )
+
+    # Calibration metric: mean squared difference between the method's
+    # parameterized value and the per-prompt mean of the current rollout
+    # rewards.  The parameterized value follows each loss's Bellman target:
+    #   brm:         kl_coef * (v_s1_lse - v_s1_lse_ref) + traj_level_rewards_ref
+    #   lambda_brm:  kl_coef * (v_s1_lse - v_s1_lse_ref) + lambda * traj_level_rewards_ref
+    #   rollout_brm: kl_coef * (v_s1_lse - v_s1_lse_rollout) + rollout_reward_mean
+    #                (the trainer fills traj_level_rewards_ref / v_s1_lse_ref
+    #                 with the immutable first-rollout anchor)
+    #   reval:       kl_coef * (v_s1_lse - v_s1_lse_ref)
+    #   tbrm:        kl_coef * v_s1_lse
+    if "rollout_reward_group_mean" in data.keys() and "metric_mask" in data.keys():
+        with torch.no_grad():
+            reward_mean = data["rollout_reward_group_mean"].to(torch.float32)
+            mask = data["metric_mask"].to(torch.float32)
+            v_s1_lse_f32 = v_s1_lse.detach().to(torch.float32)
+            if uses_ref_stats:
+                v_s1_lse_ref_f32 = v_s1_lse_ref.detach().to(torch.float32)
+                param_value = (
+                    kl_coef * (v_s1_lse_f32 - v_s1_lse_ref_f32)
+                    + lambda_ref * traj_level_rewards_ref.to(torch.float32)
+                )
+            elif loss_type == "reval":
+                assert v_s1_lse_ref is not None, "REVAL value metric requires v_s1_lse_ref"
+                v_s1_lse_ref_f32 = v_s1_lse_ref.detach().to(torch.float32)
+                param_value = kl_coef * (v_s1_lse_f32 - v_s1_lse_ref_f32)
+            else:
+                param_value = kl_coef * v_s1_lse_f32
+            mask_sum = mask.sum().clamp_min(1.0)
+            metrics["param_value_reward_mse"] = Metric(
+                value=(((param_value - reward_mean) ** 2) * mask).sum() / mask_sum,
+                aggregation=AggregationType.MEAN,
+            )
+            metrics["param_value_mean"] = Metric(
+                value=(param_value * mask).sum() / mask_sum, aggregation=AggregationType.MEAN
+            )
+            metrics["rollout_reward_group_mean"] = Metric(
+                value=(reward_mean * mask).sum() / mask_sum, aggregation=AggregationType.MEAN
+            )
+
+    metrics["log_prob"] = Metric(
+        value=masked_mean(log_prob.detach(), response_mask), aggregation=AggregationType.MEAN
+    )
+    metrics["ref_log_prob"] = Metric(
+        value=masked_mean(ref_log_prob.detach(), response_mask), aggregation=AggregationType.MEAN
+    )
+
+    return loss, metrics

@@ -1,0 +1,32 @@
+Diagnostic log bound to file: swanlog/run-20260910_023412-wgivrb77/debug/debug.log
+2026-09-10 05:31:38.538 | ERROR    | swanlab.sdk.internal.pkg.client.session:send:131 - [HTTP] POST https://api.swanlab.cn/api/house/metrics -> 504 (30094ms) trace:mtv3aan778ub2ig7 | [ERR] code=unknown code message=unknown error
+2026-09-10 05:31:40.009 | ERROR    | swanlab.sdk.internal.pkg.safe:block:101 - record chunk upload failed, record_type='log': Traceback (most recent call last):
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/safe/__init__.py", line 98, in block
+    yield
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/transport/dispatch.py", line 78, in _upload_chunk
+    self._sender.upload(record_type, chunk)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/transport/sender.py", line 138, in upload
+    handler(records)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/transport/sender.py", line 258, in upload_log
+    upload_log(self._project_id, self._experiment_id, metrics=metrics)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/api/upload.py", line 105, in upload_log
+    client.post("/house/metrics", data, retries=0)
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/core_python/client/__init__.py", line 59, in post
+    return _get_client().post(url, data=data, retries=retries, log_error=log_error)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/__init__.py", line 110, in post
+    return self.request("POST", url, json=data, retries=retries, log_error=log_error)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/__init__.py", line 103, in request
+    resp = self._session.request(method, full_url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/session.py", line 92, in request
+    return super().request(method, url, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/swanlab/sdk/internal/pkg/client/session.py", line 136, in send
+    raise ApiError(response, method=method, trace_id=trace_id, code=error_code, message=error_message)
+swanlab.exceptions.ApiError: API Request Failed: [unknown code] unknown error | Trace ID: mtv3aan778ub2ig7 | POST https://api.swanlab.cn/api/house/metrics
+2026-09-10 05:31:40.015 | WARNING  | swanlab.sdk.internal.core_python.transport.thread:warn:187 - Upload failed due to network or server issues, retrying automatically.

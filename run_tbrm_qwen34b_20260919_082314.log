@@ -1,0 +1,85 @@
+++ python3 -c 'import torch_npu'
+++ echo gpu
++ DEVICE=gpu
++ INFER_BACKEND=vllm
++ MODEL_PATH=/workspace/models/Qwen3-4B
++ TRAIN_FILE=/workspace/1/examples/tbrm_trainer/train_qwen34b_4.parquet
++ TEST_FILE=/workspace/test.parquet
++ NNODES=1
++ NGPUS_PER_NODE=8
++ TRAIN_BATCH_SIZE=32
++ PPO_MINI_BATCH_SIZE=32
++ PPO_MICRO_BATCH_SIZE_PER_GPU=16
++ LOG_PROB_MICRO_BATCH_SIZE_PER_GPU=16
++ REF_GEN_MICRO_BATCH_SIZE=16
++ MAX_PROMPT_LENGTH=1024
++ MAX_RESPONSE_LENGTH=20480
++ PPO_MAX_TOKEN_LEN_PER_GPU=24000
++ LOG_PROB_MAX_TOKEN_LEN_PER_GPU=24000
++ VLLM_MAX_NUM_BATCHED_TOKENS=24000
++ ACTOR_LR=1e-6
++ BETA=0.02
++ REF_INFER_K=4
++ REF_INFER_OVERWRITE=False
++ REF_INFER_BACKEND=rollout
++ REF_SIMPLE_REWARD=True
++ ROLLOUT_TP=1
++ ROLLOUT_GPU_MEM_UTIL=0.8
++ ROLLOUT_N=4
++ VAL_MAX_TOKENS=32768
++ PROJECT_NAME=TBRM-qwen34b
++ EXPERIMENT_NAME=tbrm-qwen34b_lr1e-6-beta0.02-n4
++ SAVE_FREQ=20
++ TEST_FREQ=20
++ TOTAL_EPOCHS=50
++ TOTAL_STEPS=400
++ SAVE_DIR=./TBRM_qwen34b_n4
++ SWANLAB_API_KEY=6awu50XROMO4IE4D5UMZQ
++ SWANLAB_MODE=cloud
++ SWANLAB_LOG_DIR=swanlog_cmp_tbrm
++ '[' -z 6awu50XROMO4IE4D5UMZQ ']'
++ export SWANLAB_API_KEY SWANLAB_MODE SWANLAB_LOG_DIR
++ export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1
++ HF_HUB_OFFLINE=1
++ HF_DATASETS_OFFLINE=1
++ TRANSFORMERS_OFFLINE=1
++ export HYDRA_FULL_ERROR=1
++ HYDRA_FULL_ERROR=1
++ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
++ PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
++ export CUDA_HOME=/usr/local/cuda
++ CUDA_HOME=/usr/local/cuda
++ case ":${PATH}:" in
++ export PATH=/usr/local/cuda/bin:/root/.opencode/bin:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/copilotCli:/root/.vscode-server/cli/servers/Stable-7debcd0e2acdea1c52de81bf9ee1620444407dda/server/bin/remote-cli:/workspace/anaconda3/bin:/workspace/anaconda3/condabin:/root/.opencode/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/usr/local/cuda/bin:/root/.opencode/bin:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/copilotCli:/root/.vscode-server/cli/servers/Stable-7debcd0e2acdea1c52de81bf9ee1620444407dda/server/bin/remote-cli:/workspace/anaconda3/bin:/workspace/anaconda3/condabin:/root/.opencode/bin:/usr/sbin:/usr/bin:/sbin:/bin
++ export NCCL_SHM_DISABLE=1
++ NCCL_SHM_DISABLE=1
++ export NCCL_BUFFSIZE=1048576
++ NCCL_BUFFSIZE=1048576
++ export NCCL_SOCKET_IFNAME=lo
++ NCCL_SOCKET_IFNAME=lo
++ rm -f '/dev/shm/nccl-*' /dev/shm/psm_1dc789ae /dev/shm/psm_27b733bb /dev/shm/psm_40de9321 /dev/shm/psm_4aa01a87 /dev/shm/psm_56eb188b /dev/shm/psm_5b2db356 /dev/shm/psm_5f765d93 /dev/shm/psm_6c419d89 /dev/shm/psm_7116c0cd /dev/shm/psm_854fff9a /dev/shm/psm_9040a889 /dev/shm/psm_a0c1c9b7 /dev/shm/psm_a9f0a7cc /dev/shm/psm_b831cd44 /dev/shm/psm_d5d68a61 /dev/shm/psm_e13b6206 /dev/shm/cuda.shm.0.86e5.1 /dev/shm/cuda.shm.0.86e6.1 /dev/shm/cuda.shm.0.86e7.1 /dev/shm/cuda.shm.0.86e8.1 /dev/shm/cuda.shm.0.86e9.1 /dev/shm/cuda.shm.0.86ea.1 /dev/shm/cuda.shm.0.86eb.1 /dev/shm/cuda.shm.0.86ec.1 '/dev/shm/torch_*' /dev/shm/sem.loky-42666-e3hmctwu /dev/shm/sem.loky-42667-_4c34tdi /dev/shm/sem.loky-42672-kw7ej181 /dev/shm/sem.loky-42673-z8iqa6v8 /dev/shm/sem.loky-42682-anjfszoa /dev/shm/sem.loky-42683-8brpt8fj /dev/shm/sem.loky-42684-g8vjsblh /dev/shm/sem.loky-42685-hszwzyb4
++ export NCCL_CUMEM_ENABLE=1
++ NCCL_CUMEM_ENABLE=1
++ case "${DEVICE}" in
++ DATA=(data.train_files=${TRAIN_FILE} data.val_files=${TEST_FILE} data.train_batch_size=${TRAIN_BATCH_SIZE} data.val_batch_size=640 data.max_prompt_length=${MAX_PROMPT_LENGTH} data.max_response_length=${MAX_RESPONSE_LENGTH} data.filter_overlong_prompts=True data.truncation='left')
++ ALGORITHM=(algorithm.adv_estimator=none algorithm.use_kl_in_reward=False algorithm.ref_infer_k=${REF_INFER_K} algorithm.ref_infer_overwrite=${REF_INFER_OVERWRITE} algorithm.ref_infer_backend=${REF_INFER_BACKEND} algorithm.ref_simple_reward=${REF_SIMPLE_REWARD:-True} algorithm.kl_ctrl.kl_coef=${BETA})
++ MODEL=(actor_rollout_ref.model.path=${MODEL_PATH} actor_rollout_ref.model.use_remove_padding=True actor_rollout_ref.model.enable_gradient_checkpointing=True actor_rollout_ref.model.enable_activation_offload=True)
++ ACTOR=(actor_rollout_ref.actor.optim.lr=${ACTOR_LR} actor_rollout_ref.actor.ppo_mini_batch_size=${PPO_MINI_BATCH_SIZE} actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=${PPO_MICRO_BATCH_SIZE_PER_GPU} actor_rollout_ref.actor.use_kl_loss=False actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.fsdp_config.param_offload=False actor_rollout_ref.actor.fsdp_config.optimizer_offload=False actor_rollout_ref.actor.fsdp_config.model_dtype=bf16 actor_rollout_ref.actor.fsdp_config.dtype=bfloat16 actor_rollout_ref.actor.fsdp_config.forward_prefetch=True actor_rollout_ref.actor.fsdp_config.use_no_sync_for_gradient_accumulation=False actor_rollout_ref.actor.ppo_max_token_len_per_gpu=${PPO_MAX_TOKEN_LEN_PER_GPU} actor_rollout_ref.actor.use_dynamic_bsz=True +actor_rollout_ref.actor.tbrm_loss_type=tbrm)
++ ROLLOUT=(actor_rollout_ref.rollout.dtype=bfloat16 actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=${LOG_PROB_MICRO_BATCH_SIZE_PER_GPU} actor_rollout_ref.rollout.tensor_model_parallel_size=${ROLLOUT_TP} actor_rollout_ref.rollout.name=${INFER_BACKEND} actor_rollout_ref.rollout.gpu_memory_utilization=${ROLLOUT_GPU_MEM_UTIL} actor_rollout_ref.rollout.temperature=1.0 actor_rollout_ref.rollout.max_num_batched_tokens=${VLLM_MAX_NUM_BATCHED_TOKENS} actor_rollout_ref.rollout.enforce_eager=False actor_rollout_ref.rollout.free_cache_engine=True actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=True actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=${LOG_PROB_MAX_TOKEN_LEN_PER_GPU} actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=4096 actor_rollout_ref.rollout.n=${ROLLOUT_N} actor_rollout_ref.rollout.val_kwargs.temperature=0.6 actor_rollout_ref.rollout.val_kwargs.top_p=0.95 actor_rollout_ref.rollout.val_kwargs.max_tokens=${VAL_MAX_TOKENS} actor_rollout_ref.rollout.val_kwargs.n=1 actor_rollout_ref.rollout.val_kwargs.do_sample=True)
++ REF=(actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=${LOG_PROB_MICRO_BATCH_SIZE_PER_GPU} actor_rollout_ref.ref.fsdp_config.param_offload=True actor_rollout_ref.ref.fsdp_config.model_dtype=bf16 actor_rollout_ref.ref.fsdp_config.forward_prefetch=True actor_rollout_ref.ref.log_prob_use_dynamic_bsz=True actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=32768 +actor_rollout_ref.ref.gen_micro_batch_size=${REF_GEN_MICRO_BATCH_SIZE})
++ TRAINER=(trainer.critic_warmup=0 trainer.logger='["console","swanlab"]' trainer.project_name=${PROJECT_NAME} trainer.experiment_name=${EXPERIMENT_NAME} trainer.n_gpus_per_node=${NGPUS_PER_NODE} trainer.nnodes=${NNODES} trainer.save_freq=${SAVE_FREQ} trainer.test_freq=${TEST_FREQ} trainer.total_epochs=${TOTAL_EPOCHS} trainer.total_training_steps=${TOTAL_STEPS} trainer.val_before_train=False trainer.max_actor_ckpt_to_keep=8 trainer.default_local_dir=${SAVE_DIR} trainer.v1.trainer_mode=tbrm)
++ EXTRA=(reward.reward_manager.name=dapo +reward.reward_kwargs.overlong_buffer_cfg.enable=False)
++ LAUNCH=(python3)
++ RAY=(ray_kwargs.ray_init.runtime_env.py_executable=null)
++ '[' 0 '!=' 0 ']'
++ python3 -m verl.trainer.main_tbrm data.train_files=/workspace/1/examples/tbrm_trainer/train_qwen34b_4.parquet data.val_files=/workspace/test.parquet data.train_batch_size=32 data.val_batch_size=640 data.max_prompt_length=1024 data.max_response_length=20480 data.filter_overlong_prompts=True data.truncation=left algorithm.adv_estimator=none algorithm.use_kl_in_reward=False algorithm.ref_infer_k=4 algorithm.ref_infer_overwrite=False algorithm.ref_infer_backend=rollout algorithm.ref_simple_reward=True algorithm.kl_ctrl.kl_coef=0.02 actor_rollout_ref.model.path=/workspace/models/Qwen3-4B actor_rollout_ref.model.use_remove_padding=True actor_rollout_ref.model.enable_gradient_checkpointing=True actor_rollout_ref.model.enable_activation_offload=True actor_rollout_ref.actor.optim.lr=1e-6 actor_rollout_ref.actor.ppo_mini_batch_size=32 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=16 actor_rollout_ref.actor.use_kl_loss=False actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.fsdp_config.param_offload=False actor_rollout_ref.actor.fsdp_config.optimizer_offload=False actor_rollout_ref.actor.fsdp_config.model_dtype=bf16 actor_rollout_ref.actor.fsdp_config.dtype=bfloat16 actor_rollout_ref.actor.fsdp_config.forward_prefetch=True actor_rollout_ref.actor.fsdp_config.use_no_sync_for_gradient_accumulation=False actor_rollout_ref.actor.ppo_max_token_len_per_gpu=24000 actor_rollout_ref.actor.use_dynamic_bsz=True +actor_rollout_ref.actor.tbrm_loss_type=tbrm actor_rollout_ref.rollout.dtype=bfloat16 actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=16 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.name=vllm actor_rollout_ref.rollout.gpu_memory_utilization=0.8 actor_rollout_ref.rollout.temperature=1.0 actor_rollout_ref.rollout.max_num_batched_tokens=24000 actor_rollout_ref.rollout.enforce_eager=False actor_rollout_ref.rollout.free_cache_engine=True actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=True actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=24000 actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=4096 actor_rollout_ref.rollout.n=4 actor_rollout_ref.rollout.val_kwargs.temperature=0.6 actor_rollout_ref.rollout.val_kwargs.top_p=0.95 actor_rollout_ref.rollout.val_kwargs.max_tokens=32768 actor_rollout_ref.rollout.val_kwargs.n=1 actor_rollout_ref.rollout.val_kwargs.do_sample=True actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=16 actor_rollout_ref.ref.fsdp_config.param_offload=True actor_rollout_ref.ref.fsdp_config.model_dtype=bf16 actor_rollout_ref.ref.fsdp_config.forward_prefetch=True actor_rollout_ref.ref.log_prob_use_dynamic_bsz=True actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=32768 +actor_rollout_ref.ref.gen_micro_batch_size=16 trainer.critic_warmup=0 'trainer.logger=["console","swanlab"]' trainer.project_name=TBRM-qwen34b trainer.experiment_name=tbrm-qwen34b_lr1e-6-beta0.02-n4 trainer.n_gpus_per_node=8 trainer.nnodes=1 trainer.save_freq=20 trainer.test_freq=20 trainer.total_epochs=50 trainer.total_training_steps=400 trainer.val_before_train=False trainer.max_actor_ckpt_to_keep=8 trainer.default_local_dir=./TBRM_qwen34b_n4 trainer.v1.trainer_mode=tbrm reward.reward_manager.name=dapo +reward.reward_kwargs.overlong_buffer_cfg.enable=False ray_kwargs.ray_init.runtime_env.py_executable=null
+Traceback (most recent call last):
+  File "<frozen runpy>", line 194, in _run_module_as_main
+  File "<frozen runpy>", line 114, in _get_module_details
+  File "/workspace/1/verl/__init__.py", line 32, in <module>
+    from .protocol import DataProto  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/1/verl/protocol.py", line 29, in <module>
+    import ray
+ModuleNotFoundError: No module named 'ray'

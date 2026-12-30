@@ -1,0 +1,124 @@
++ MODEL_PATH=/workspace/models/Qwen3-4B
++ OUTPUT_DIR=/workspace/1/eval_results/Qwen3-4B
++ DEVICE=cuda
++ mkdir -p /workspace/1/eval_results/Qwen3-4B
++ source /workspace/anaconda3/etc/profile.d/conda.sh
+++ export CONDA_EXE=/workspace/anaconda3/bin/conda
+++ CONDA_EXE=/workspace/anaconda3/bin/conda
+++ export _CONDA_EXE=/workspace/anaconda3/bin/conda
+++ _CONDA_EXE=/workspace/anaconda3/bin/conda
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ export CONDA_PYTHON_EXE=/workspace/anaconda3/bin/python
+++ CONDA_PYTHON_EXE=/workspace/anaconda3/bin/python
+++ export _CONDA_ROOT=/workspace/anaconda3
+++ _CONDA_ROOT=/workspace/anaconda3
+++ '[' -z x ']'
++ conda activate tbrm
++ local cmd=activate
++ case "$cmd" in
++ __conda_activate activate tbrm
++ '[' -n '' ']'
++ local ask_conda
+++ PS1=
+++ __conda_exe shell.posix activate tbrm
+++ '[' -n '' ']'
+++ /workspace/anaconda3/bin/conda shell.posix activate tbrm
++ ask_conda='. "/workspace/anaconda3/etc/conda/deactivate.d/libglib_deactivate.sh"
+. "/workspace/anaconda3/etc/conda/deactivate.d/deactivate.sh"
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(tbrm) '\''
+export PATH='\''/root/.opencode/bin:/workspace/anaconda3/envs/tbrm/bin:/workspace/anaconda3/condabin:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/copilotCli:/root/.vscode-server/cli/servers/Stable-a44adf7f53e00964ab890f9f8758a334f1fc15bc/server/bin/remote-cli:/usr/sbin:/usr/bin:/sbin:/bin:/root/.vscode-server/extensions/ms-python.debugpy-2026.6.0/bundled/scripts/noConfigScripts'\''
+export CONDA_PREFIX='\''/workspace/anaconda3/envs/tbrm'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''tbrm'\''
+export CONDA_PROMPT_MODIFIER='\''(tbrm) '\''
+export CONDA_PREFIX_1='\''/workspace/anaconda3'\''
+export CONDA_EXE='\''/workspace/anaconda3/bin/conda'\''
+export _CONDA_EXE='\''/workspace/anaconda3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/workspace/anaconda3/bin/python'\''
+export _CONDA_ROOT='\''/workspace/anaconda3'\'''
++ eval '. "/workspace/anaconda3/etc/conda/deactivate.d/libglib_deactivate.sh"
+. "/workspace/anaconda3/etc/conda/deactivate.d/deactivate.sh"
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+PS1='\''(tbrm) '\''
+export PATH='\''/root/.opencode/bin:/workspace/anaconda3/envs/tbrm/bin:/workspace/anaconda3/condabin:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/copilotCli:/root/.vscode-server/cli/servers/Stable-a44adf7f53e00964ab890f9f8758a334f1fc15bc/server/bin/remote-cli:/usr/sbin:/usr/bin:/sbin:/bin:/root/.vscode-server/extensions/ms-python.debugpy-2026.6.0/bundled/scripts/noConfigScripts'\''
+export CONDA_PREFIX='\''/workspace/anaconda3/envs/tbrm'\''
+export CONDA_SHLVL='\''2'\''
+export CONDA_DEFAULT_ENV='\''tbrm'\''
+export CONDA_PROMPT_MODIFIER='\''(tbrm) '\''
+export CONDA_PREFIX_1='\''/workspace/anaconda3'\''
+export CONDA_EXE='\''/workspace/anaconda3/bin/conda'\''
+export _CONDA_EXE='\''/workspace/anaconda3/bin/conda'\''
+export CONDA_PYTHON_EXE='\''/workspace/anaconda3/bin/python'\''
+export _CONDA_ROOT='\''/workspace/anaconda3'\'''
+++ . /workspace/anaconda3/etc/conda/deactivate.d/libglib_deactivate.sh
++++ export GSETTINGS_SCHEMA_DIR=
++++ GSETTINGS_SCHEMA_DIR=
++++ unset GSETTINGS_SCHEMA_DIR_CONDA_BACKUP
++++ '[' -z ']'
++++ unset GSETTINGS_SCHEMA_DIR
+++ . /workspace/anaconda3/etc/conda/deactivate.d/deactivate.sh
++++ unset __EGL_VENDOR_LIBRARY_DIRS
+++ export _CE_M=
+++ _CE_M=
+++ export _CE_CONDA=
+++ _CE_CONDA=
+++ PS1='(tbrm) '
+++ export PATH=/root/.opencode/bin:/workspace/anaconda3/envs/tbrm/bin:/workspace/anaconda3/condabin:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/copilotCli:/root/.vscode-server/cli/servers/Stable-a44adf7f53e00964ab890f9f8758a334f1fc15bc/server/bin/remote-cli:/usr/sbin:/usr/bin:/sbin:/bin:/root/.vscode-server/extensions/ms-python.debugpy-2026.6.0/bundled/scripts/noConfigScripts
+++ PATH=/root/.opencode/bin:/workspace/anaconda3/envs/tbrm/bin:/workspace/anaconda3/condabin:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/root/.vscode-server/data/User/globalStorage/github.copilot-chat/copilotCli:/root/.vscode-server/cli/servers/Stable-a44adf7f53e00964ab890f9f8758a334f1fc15bc/server/bin/remote-cli:/usr/sbin:/usr/bin:/sbin:/bin:/root/.vscode-server/extensions/ms-python.debugpy-2026.6.0/bundled/scripts/noConfigScripts
+++ export CONDA_PREFIX=/workspace/anaconda3/envs/tbrm
+++ CONDA_PREFIX=/workspace/anaconda3/envs/tbrm
+++ export CONDA_SHLVL=2
+++ CONDA_SHLVL=2
+++ export CONDA_DEFAULT_ENV=tbrm
+++ CONDA_DEFAULT_ENV=tbrm
+++ export 'CONDA_PROMPT_MODIFIER=(tbrm) '
+++ CONDA_PROMPT_MODIFIER='(tbrm) '
+++ export CONDA_PREFIX_1=/workspace/anaconda3
+++ CONDA_PREFIX_1=/workspace/anaconda3
+++ export CONDA_EXE=/workspace/anaconda3/bin/conda
+++ CONDA_EXE=/workspace/anaconda3/bin/conda
+++ export _CONDA_EXE=/workspace/anaconda3/bin/conda
+++ _CONDA_EXE=/workspace/anaconda3/bin/conda
+++ export CONDA_PYTHON_EXE=/workspace/anaconda3/bin/python
+++ CONDA_PYTHON_EXE=/workspace/anaconda3/bin/python
+++ export _CONDA_ROOT=/workspace/anaconda3
+++ _CONDA_ROOT=/workspace/anaconda3
++ __conda_hashr
++ '[' -n '' ']'
++ '[' -n '' ']'
++ hash -r
++ echo ==========================================
+==========================================
++ echo 'Evaluating: /workspace/models/Qwen3-4B'
+Evaluating: /workspace/models/Qwen3-4B
++ echo 'Output dir: /workspace/1/eval_results/Qwen3-4B'
+Output dir: /workspace/1/eval_results/Qwen3-4B
++ echo ==========================================
+==========================================
++ echo ''
+
++ echo '>>> [1/7] AIME 2024'
+>>> [1/7] AIME 2024
++ lm-eval --model hf --model_args pretrained=/workspace/models/Qwen3-4B,dtype=bfloat16,trust_remote_code=True --tasks aime24 --batch_size auto --output_path /workspace/1/eval_results/Qwen3-4B/aime24 --device cuda
++ tee /workspace/1/eval_results/Qwen3-4B/aime24.log
+2026-09-09:02:28:54 INFO     [_cli.run:392] Selected Tasks: ['aime24']
+2026-09-09:02:29:01 INFO     [evaluator:214] Setting random seed to 0 | Setting numpy seed to 1234 | Setting torch manual seed to 1234 | Setting fewshot manual seed to 1234
+2026-09-09:02:29:01 INFO     [evaluator:239] Initializing hf model, with arguments: {'pretrained': '/workspace/models/Qwen3-4B', 'dtype': 'bfloat16', 'trust_remote_code': True}
+2026-09-09:02:29:39 INFO     [models.huggingface:289] Using device 'cuda'
+2026-09-09:02:29:40 INFO     [models.huggingface:582] Model parallel was set to False, max memory was not set, and device map was set to {'': 'cuda'}
+Loading weights:   0%|          | 0/398 [00:00<?, ?it/s]Loading weights:   0%|          | 1/398 [00:00<06:23,  1.03it/s]Loading weights:   1%|          | 4/398 [00:01<01:30,  4.37it/s]Loading weights:   3%|▎         | 10/398 [00:01<00:32, 11.83it/s]Loading weights:   4%|▍         | 15/398 [00:01<00:23, 16.21it/s]Loading weights:   5%|▌         | 20/398 [00:01<00:17, 21.13it/s]Loading weights:   6%|▋         | 25/398 [00:01<00:14, 24.95it/s]Loading weights:   7%|▋         | 29/398 [00:01<00:14, 25.91it/s]Loading weights:   9%|▊         | 34/398 [00:01<00:11, 30.92it/s]Loading weights:  10%|▉         | 38/398 [00:02<00:15, 23.77it/s]Loading weights:  12%|█▏        | 47/398 [00:02<00:10, 34.11it/s]Loading weights:  13%|█▎        | 52/398 [00:02<00:10, 33.14it/s]Loading weights:  15%|█▍        | 58/398 [00:02<00:09, 35.63it/s]Loading weights:  16%|█▌        | 62/398 [00:02<00:10, 33.44it/s]Loading weights:  17%|█▋        | 69/398 [00:02<00:08, 37.95it/s]Loading weights:  18%|█▊        | 73/398 [00:03<00:09, 34.83it/s]Loading weights:  20%|██        | 80/398 [00:03<00:08, 37.93it/s]Loading weights:  21%|██        | 84/398 [00:03<00:08, 36.44it/s]Loading weights:  23%|██▎       | 91/398 [00:03<00:09, 31.40it/s]Loading weights:  25%|██▍       | 98/398 [00:03<00:07, 37.71it/s]Loading weights:  26%|██▌       | 103/398 [00:03<00:07, 38.39it/s]Loading weights:  27%|██▋       | 108/398 [00:03<00:07, 39.82it/s]Loading weights:  28%|██▊       | 113/398 [00:04<00:07, 40.58it/s]Loading weights:  30%|██▉       | 118/398 [00:04<00:07, 35.15it/s]Loading weights:  31%|███       | 124/398 [00:04<00:08, 34.02it/s]Loading weights:  33%|███▎      | 132/398 [00:04<00:06, 42.15it/s]Loading weights:  34%|███▍      | 137/398 [00:04<00:07, 35.26it/s]Loading weights:  37%|███▋      | 146/398 [00:04<00:06, 41.98it/s]Loading weights:  38%|███▊      | 151/398 [00:05<00:06, 40.74it/s]Loading weights:  39%|███▉      | 157/398 [00:05<00:05, 40.34it/s]Loading weights:  41%|████      | 162/398 [00:05<00:05, 39.43it/s]Loading weights:  42%|████▏     | 168/398 [00:05<00:05, 39.80it/s]Loading weights:  43%|████▎     | 173/398 [00:05<00:06, 37.42it/s]Loading weights:  45%|████▍     | 178/398 [00:05<00:06, 36.54it/s]Loading weights:  46%|████▌     | 182/398 [00:05<00:06, 34.82it/s]Loading weights:  48%|████▊     | 190/398 [00:06<00:06, 33.03it/s]Loading weights:  51%|█████     | 201/398 [00:06<00:04, 43.85it/s]Loading weights:  52%|█████▏    | 206/398 [00:06<00:04, 42.14it/s]Loading weights:  53%|█████▎    | 212/398 [00:06<00:04, 43.46it/s]Loading weights:  55%|█████▍    | 217/398 [00:06<00:04, 39.67it/s]Loading weights:  56%|█████▌    | 223/398 [00:06<00:04, 40.46it/s]Loading weights:  57%|█████▋    | 228/398 [00:07<00:04, 38.73it/s]Loading weights:  59%|█████▉    | 234/398 [00:07<00:04, 39.48it/s]Loading weights:  60%|█████▉    | 238/398 [00:07<00:04, 34.66it/s]Loading weights:  61%|██████    | 242/398 [00:07<00:05, 29.17it/s]Loading weights:  65%|██████▍   | 257/398 [00:07<00:02, 48.84it/s]Loading weights:  66%|██████▌   | 263/398 [00:07<00:02, 49.79it/s]Loading weights:  68%|██████▊   | 269/398 [00:08<00:03, 40.96it/s]Loading weights:  70%|██████▉   | 278/398 [00:08<00:02, 47.15it/s]Loading weights:  71%|███████▏  | 284/398 [00:08<00:02, 43.72it/s]Loading weights:  73%|███████▎  | 289/398 [00:08<00:02, 44.53it/s]Loading weights:  74%|███████▍  | 294/398 [00:08<00:02, 44.56it/s]Loading weights:  75%|███████▌  | 300/398 [00:08<00:02, 44.28it/s]Loading weights:  77%|███████▋  | 305/398 [00:08<00:02, 41.56it/s]Loading weights:  78%|███████▊  | 311/398 [00:09<00:02, 42.55it/s]Loading weights:  79%|███████▉  | 316/398 [00:09<00:02, 40.12it/s]Loading weights:  81%|████████  | 322/398 [00:09<00:01, 40.76it/s]Loading weights:  82%|████████▏ | 327/398 [00:09<00:01, 37.93it/s]Loading weights:  83%|████████▎ | 332/398 [00:09<00:01, 38.37it/s]Loading weights:  84%|████████▍ | 336/398 [00:09<00:01, 34.92it/s]Loading weights:  86%|████████▋ | 344/398 [00:09<00:01, 41.07it/s]Loading weights:  88%|████████▊ | 349/398 [00:10<00:01, 39.82it/s]Loading weights:  89%|████████▉ | 355/398 [00:10<00:01, 40.28it/s]Loading weights:  90%|█████████ | 360/398 [00:10<00:01, 22.24it/s]Loading weights:  97%|█████████▋| 385/398 [00:10<00:00, 54.44it/s]Loading weights:  99%|█████████▉| 394/398 [00:11<00:00, 45.64it/s]Loading weights: 100%|██████████| 398/398 [00:11<00:00, 35.88it/s]
+Using the latest cached version of the dataset since Maxwell-Jia/AIME_2024 couldn't be found on the Hugging Face Hub
+Found the latest cached dataset configuration 'default' at /root/.cache/huggingface/datasets/Maxwell-Jia___aime_2024/default/0.0.0/8d88b2876a82a080e2f172cc9b25d0d9d2cb4792 (last modified on Tue Sep  8 09:06:38 2026).
+2026-09-09:02:30:03 INFO     [evaluator_utils:472] Selected tasks:
+2026-09-09:02:30:03 INFO     [evaluator_utils:506] Task: aime24 (aime/aime24.yaml)
+2026-09-09:02:30:03 INFO     [evaluator:314] aime24: Using gen_kwargs: {'until': ['Question:', '</s>', '<|im_end|>', '<|eot_id|>'], 'do_sample': False, 'temperature': 0.0, 'max_gen_toks': 32768}
+2026-09-09:02:30:03 INFO     [api.task:312] Building contexts for aime24 on rank 0...
+  0%|          | 0/30 [00:00<?, ?it/s]100%|██████████| 30/30 [00:00<00:00, 1274.92it/s]
+2026-09-09:02:30:03 INFO     [evaluator:589] Running generate_until requests
+Running generate_until requests:   0%|          | 0/30 [00:00<?, ?it/s]

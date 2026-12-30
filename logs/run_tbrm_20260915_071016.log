@@ -1,0 +1,106 @@
+++ python3 -c 'import torch_npu'
+++ echo gpu
++ DEVICE=gpu
++ INFER_BACKEND=vllm
++ MODEL_PATH=/workspace/models/Qwen3-8B
++ TRAIN_FILE=/workspace/train.parquet
++ TEST_FILE=/workspace/test.parquet
++ NNODES=1
++ NGPUS_PER_NODE=8
++ TRAIN_BATCH_SIZE=32
++ PPO_MINI_BATCH_SIZE=32
++ PPO_MICRO_BATCH_SIZE_PER_GPU=16
++ LOG_PROB_MICRO_BATCH_SIZE_PER_GPU=16
++ REF_GEN_MICRO_BATCH_SIZE=16
++ MAX_PROMPT_LENGTH=1024
++ MAX_RESPONSE_LENGTH=20480
++ PPO_MAX_TOKEN_LEN_PER_GPU=24000
++ LOG_PROB_MAX_TOKEN_LEN_PER_GPU=20480
++ VLLM_MAX_NUM_BATCHED_TOKENS=20480
++ ACTOR_LR=2e-6
++ BETA=0.002
++ REF_INFER_K=2
++ REF_INFER_OVERWRITE=False
++ REF_INFER_BACKEND=rollout
++ REF_SIMPLE_REWARD=True
++ ROLLOUT_TP=1
++ ROLLOUT_GPU_MEM_UTIL=0.8
++ ROLLOUT_N=4
++ PROJECT_NAME=TBRM-LLM-qwen38b
++ EXPERIMENT_NAME=brm-dapo-math-17k-qwen2.5math-7B_lr2e-6-beta0.002-n4
++ SAVE_FREQ=40
++ TEST_FREQ=-1
++ TOTAL_EPOCHS=50
++ TOTAL_STEPS=800
++ SAVE_DIR=./BRMn4
++ SWANLAB_API_KEY=6awu50XROMO4IE4D5UMZQ
++ SWANLAB_MODE=cloud
++ SWANLAB_LOG_DIR=swanlog
++ '[' -z 6awu50XROMO4IE4D5UMZQ ']'
++ export SWANLAB_API_KEY SWANLAB_MODE SWANLAB_LOG_DIR
++ export HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1
++ HF_HUB_OFFLINE=1
++ HF_DATASETS_OFFLINE=1
++ TRANSFORMERS_OFFLINE=1
++ export HYDRA_FULL_ERROR=1
++ HYDRA_FULL_ERROR=1
++ export CUDA_HOME=/usr/local/cuda
++ CUDA_HOME=/usr/local/cuda
++ case ":${PATH}:" in
++ export PATH=/usr/local/cuda/bin:/workspace/anaconda3/envs/tbrm/bin:/workspace/anaconda3/condabin:/root/.opencode/bin:/root/.vscode-server/cli/servers/Stable-645f29cc3176500b4b5762ba887cf2a7f0ffdf2c/server/bin/remote-cli:/usr/sbin:/usr/bin:/sbin:/bin
++ PATH=/usr/local/cuda/bin:/workspace/anaconda3/envs/tbrm/bin:/workspace/anaconda3/condabin:/root/.opencode/bin:/root/.vscode-server/cli/servers/Stable-645f29cc3176500b4b5762ba887cf2a7f0ffdf2c/server/bin/remote-cli:/usr/sbin:/usr/bin:/sbin:/bin
++ export NCCL_SHM_DISABLE=1
++ NCCL_SHM_DISABLE=1
++ export NCCL_BUFFSIZE=1048576
++ NCCL_BUFFSIZE=1048576
++ export NCCL_SOCKET_IFNAME=lo
++ NCCL_SOCKET_IFNAME=lo
++ rm -f /dev/shm/nccl-0HWO5V /dev/shm/nccl-1O5yMR /dev/shm/nccl-2gevSO /dev/shm/nccl-4kePJY /dev/shm/nccl-5acUnT /dev/shm/nccl-5l8VKu /dev/shm/nccl-7QQnsK /dev/shm/nccl-9vSBOp /dev/shm/nccl-AIzwBi /dev/shm/nccl-AswVdo /dev/shm/nccl-Aze12s /dev/shm/nccl-BLF2Wg /dev/shm/nccl-CJxNVn /dev/shm/nccl-CVobtj /dev/shm/nccl-CeO5Wf /dev/shm/nccl-CzZVvJ /dev/shm/nccl-DK10Yn /dev/shm/nccl-Dh2RRK /dev/shm/nccl-EuXwe1 /dev/shm/nccl-F56lmV /dev/shm/nccl-FMyoN8 /dev/shm/nccl-FPodij /dev/shm/nccl-GGyfB4 /dev/shm/nccl-IyooXO /dev/shm/nccl-KayW3z /dev/shm/nccl-KsDLxk /dev/shm/nccl-L745mu /dev/shm/nccl-N0vUi2 /dev/shm/nccl-NL7kQ7 /dev/shm/nccl-NhtC2c /dev/shm/nccl-ORuZJ3 /dev/shm/nccl-OXaobK /dev/shm/nccl-P5z53q /dev/shm/nccl-SAJENc /dev/shm/nccl-Tu2UYj /dev/shm/nccl-UOOOIa /dev/shm/nccl-VZnYkn /dev/shm/nccl-VbMETT /dev/shm/nccl-W1UTyz /dev/shm/nccl-WE2wVA /dev/shm/nccl-b9mAwh /dev/shm/nccl-bQKiZW /dev/shm/nccl-bYp2Mk /dev/shm/nccl-beTlhU /dev/shm/nccl-cZMsze /dev/shm/nccl-d1ySFK /dev/shm/nccl-dPf0hb /dev/shm/nccl-eDOrB7 /dev/shm/nccl-eIDpW5 /dev/shm/nccl-eL31jR /dev/shm/nccl-eLT0oC /dev/shm/nccl-forGOE /dev/shm/nccl-gsMzzH /dev/shm/nccl-hfcSbJ /dev/shm/nccl-kCbDPR /dev/shm/nccl-kf1lJ2 /dev/shm/nccl-kyY0Mx /dev/shm/nccl-l8BmLA /dev/shm/nccl-lXfgX1 /dev/shm/nccl-oFCjDt /dev/shm/nccl-p8FGhD /dev/shm/nccl-qPpTeg /dev/shm/nccl-sjiLZC /dev/shm/nccl-vnxRyX /dev/shm/nccl-wBTVPx /dev/shm/nccl-wFP84R /dev/shm/nccl-xwdswd /dev/shm/nccl-yBXNl6 /dev/shm/nccl-yDcmXq /dev/shm/nccl-ySDM1g /dev/shm/nccl-yYHEuh /dev/shm/nccl-yvdBR7
++ export NCCL_CUMEM_ENABLE=1
++ NCCL_CUMEM_ENABLE=1
++ case "${DEVICE}" in
++ DATA=(data.train_files=${TRAIN_FILE} data.val_files=${TEST_FILE} data.train_batch_size=${TRAIN_BATCH_SIZE} data.val_batch_size=640 data.max_prompt_length=${MAX_PROMPT_LENGTH} data.max_response_length=${MAX_RESPONSE_LENGTH} data.filter_overlong_prompts=True data.truncation='left')
++ ALGORITHM=(algorithm.adv_estimator=none algorithm.use_kl_in_reward=False algorithm.ref_infer_k=${REF_INFER_K} algorithm.ref_infer_overwrite=${REF_INFER_OVERWRITE} algorithm.ref_infer_backend=${REF_INFER_BACKEND} algorithm.ref_simple_reward=${REF_SIMPLE_REWARD:-True} algorithm.kl_ctrl.kl_coef=${BETA})
++ MODEL=(actor_rollout_ref.model.path=${MODEL_PATH} actor_rollout_ref.model.use_remove_padding=True actor_rollout_ref.model.enable_gradient_checkpointing=True)
++ ACTOR=(actor_rollout_ref.actor.optim.lr=${ACTOR_LR} actor_rollout_ref.actor.ppo_mini_batch_size=${PPO_MINI_BATCH_SIZE} actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=${PPO_MICRO_BATCH_SIZE_PER_GPU} actor_rollout_ref.actor.use_kl_loss=False actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.fsdp_config.param_offload=False actor_rollout_ref.actor.fsdp_config.optimizer_offload=False actor_rollout_ref.actor.fsdp_config.model_dtype=bf16 actor_rollout_ref.actor.fsdp_config.dtype=bfloat16 actor_rollout_ref.actor.fsdp_config.forward_prefetch=True actor_rollout_ref.actor.ppo_max_token_len_per_gpu=${PPO_MAX_TOKEN_LEN_PER_GPU} actor_rollout_ref.actor.use_dynamic_bsz=True)
++ ROLLOUT=(actor_rollout_ref.rollout.dtype=bfloat16 actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=${LOG_PROB_MICRO_BATCH_SIZE_PER_GPU} actor_rollout_ref.rollout.tensor_model_parallel_size=${ROLLOUT_TP} actor_rollout_ref.rollout.name=${INFER_BACKEND} actor_rollout_ref.rollout.gpu_memory_utilization=${ROLLOUT_GPU_MEM_UTIL} actor_rollout_ref.rollout.temperature=1.0 actor_rollout_ref.rollout.max_num_batched_tokens=${VLLM_MAX_NUM_BATCHED_TOKENS} actor_rollout_ref.rollout.enforce_eager=False actor_rollout_ref.rollout.free_cache_engine=True actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=True actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=${LOG_PROB_MAX_TOKEN_LEN_PER_GPU} actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=4096 actor_rollout_ref.rollout.n=${ROLLOUT_N} actor_rollout_ref.rollout.val_kwargs.temperature=0.6 actor_rollout_ref.rollout.val_kwargs.n=1 actor_rollout_ref.rollout.val_kwargs.do_sample=True)
++ REF=(actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=${LOG_PROB_MICRO_BATCH_SIZE_PER_GPU} actor_rollout_ref.ref.fsdp_config.param_offload=True actor_rollout_ref.ref.fsdp_config.model_dtype=bf16 actor_rollout_ref.ref.fsdp_config.forward_prefetch=True actor_rollout_ref.ref.log_prob_use_dynamic_bsz=True actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=32768 +actor_rollout_ref.ref.gen_micro_batch_size=${REF_GEN_MICRO_BATCH_SIZE})
++ TRAINER=(trainer.critic_warmup=0 trainer.logger='["console","swanlab"]' trainer.project_name=${PROJECT_NAME} trainer.experiment_name=${EXPERIMENT_NAME} trainer.n_gpus_per_node=${NGPUS_PER_NODE} trainer.nnodes=${NNODES} trainer.save_freq=${SAVE_FREQ} trainer.test_freq=${TEST_FREQ} trainer.total_epochs=${TOTAL_EPOCHS} trainer.total_training_steps=${TOTAL_STEPS} trainer.val_before_train=False trainer.max_actor_ckpt_to_keep=8 trainer.default_local_dir=${SAVE_DIR} trainer.v1.trainer_mode=tbrm)
++ EXTRA=(reward.reward_manager.name=dapo +reward.reward_kwargs.overlong_buffer_cfg.enable=False)
++ LAUNCH=(python3)
++ RAY=(ray_kwargs.ray_init.runtime_env.py_executable=null)
++ '[' 0 '!=' 0 ']'
++ python3 -m verl.trainer.main_tbrm data.train_files=/workspace/train.parquet data.val_files=/workspace/test.parquet data.train_batch_size=32 data.val_batch_size=640 data.max_prompt_length=1024 data.max_response_length=20480 data.filter_overlong_prompts=True data.truncation=left algorithm.adv_estimator=none algorithm.use_kl_in_reward=False algorithm.ref_infer_k=2 algorithm.ref_infer_overwrite=False algorithm.ref_infer_backend=rollout algorithm.ref_simple_reward=True algorithm.kl_ctrl.kl_coef=0.002 actor_rollout_ref.model.path=/workspace/models/Qwen3-8B actor_rollout_ref.model.use_remove_padding=True actor_rollout_ref.model.enable_gradient_checkpointing=True actor_rollout_ref.actor.optim.lr=2e-6 actor_rollout_ref.actor.ppo_mini_batch_size=32 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=16 actor_rollout_ref.actor.use_kl_loss=False actor_rollout_ref.actor.entropy_coeff=0 actor_rollout_ref.actor.fsdp_config.param_offload=False actor_rollout_ref.actor.fsdp_config.optimizer_offload=False actor_rollout_ref.actor.fsdp_config.model_dtype=bf16 actor_rollout_ref.actor.fsdp_config.dtype=bfloat16 actor_rollout_ref.actor.fsdp_config.forward_prefetch=True actor_rollout_ref.actor.ppo_max_token_len_per_gpu=24000 actor_rollout_ref.actor.use_dynamic_bsz=True actor_rollout_ref.rollout.dtype=bfloat16 actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=16 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.name=vllm actor_rollout_ref.rollout.gpu_memory_utilization=0.8 actor_rollout_ref.rollout.temperature=1.0 actor_rollout_ref.rollout.max_num_batched_tokens=20480 actor_rollout_ref.rollout.enforce_eager=False actor_rollout_ref.rollout.free_cache_engine=True actor_rollout_ref.rollout.log_prob_use_dynamic_bsz=True actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=20480 actor_rollout_ref.rollout.checkpoint_engine.update_weights_bucket_megabytes=4096 actor_rollout_ref.rollout.n=4 actor_rollout_ref.rollout.val_kwargs.temperature=0.6 actor_rollout_ref.rollout.val_kwargs.n=1 actor_rollout_ref.rollout.val_kwargs.do_sample=True actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=16 actor_rollout_ref.ref.fsdp_config.param_offload=True actor_rollout_ref.ref.fsdp_config.model_dtype=bf16 actor_rollout_ref.ref.fsdp_config.forward_prefetch=True actor_rollout_ref.ref.log_prob_use_dynamic_bsz=True actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=32768 +actor_rollout_ref.ref.gen_micro_batch_size=16 trainer.critic_warmup=0 'trainer.logger=["console","swanlab"]' trainer.project_name=TBRM-LLM-qwen38b trainer.experiment_name=brm-dapo-math-17k-qwen2.5math-7B_lr2e-6-beta0.002-n4 trainer.n_gpus_per_node=8 trainer.nnodes=1 trainer.save_freq=40 trainer.test_freq=-1 trainer.total_epochs=50 trainer.total_training_steps=800 trainer.val_before_train=False trainer.max_actor_ckpt_to_keep=8 trainer.default_local_dir=./BRMn4 trainer.v1.trainer_mode=tbrm reward.reward_manager.name=dapo +reward.reward_kwargs.overlong_buffer_cfg.enable=False ray_kwargs.ray_init.runtime_env.py_executable=null
+/workspace/1/verl/trainer/main_tbrm.py:54: UserWarning: Disabled critic as algorithm.adv_estimator != gae. If it is not intended, please set critic.enable=True
+  use_critic=need_critic(config),
+2026-09-15 07:11:21,804	WARNING utils.py:461 -- Detecting docker specified CPUs. In previous versions of Ray, CPU detection in containers was incorrect. Please ensure that Ray has enough CPUs allocated. As a temporary workaround to revert to the prior behavior, set `RAY_USE_MULTIPROCESSING_CPU_COUNT=1` as an env var before starting Ray. Set the env var: `RAY_DISABLE_DOCKER_CPU_WARNING=1` to mute this warning.
+2026-09-15 07:11:21,819	WARNING services.py:2213 -- WARNING: The object store is using /tmp/ray instead of /dev/shm because /dev/shm has only 67108864 bytes available. This will harm performance! You may be able to free up space by deleting files in /dev/shm. If you are inside a Docker container, you can increase /dev/shm size by passing '--shm-size=10.24gb' to 'docker run' (or add it to the run_options list in a Ray cluster config). Make sure to set this to more than 30% of available RAM.
+2026-09-15 07:11:27,031	INFO worker.py:2003 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+/workspace/anaconda3/envs/tbrm/lib/python3.12/site-packages/ray/_private/worker.py:2051: FutureWarning: Tip: In future versions of Ray, Ray will no longer override accelerator visible devices env var if num_gpus=0 or num_gpus=None (default). To enable this behavior and turn off this error message, set RAY_ACCEL_ENV_VAR_OVERRIDE_ON_ZERO=0
+  warnings.warn(
+*** SIGTERM received at time=1789456331 on cpu 110 ***
+PC: @     0x7f01a3ee9d71  (unknown)  (unknown)
+    @     0x7f01a3e96330  1549200928  (unknown)
+    @     0x7f01a3eecc8e        224  pthread_cond_timedwait
+    @     0x7f00fffa882f       1184  ray::core::GetRequest::Wait()
+    @     0x7f00fffaa987       1328  ray::core::CoreWorkerMemoryStore::GetImpl()
+    @     0x7f00fffab3d9         64  ray::core::CoreWorkerMemoryStore::Get()
+    @     0x7f00fffab5df        208  ray::core::CoreWorkerMemoryStore::Get()
+    @     0x7f00ffe48cc6       1488  ray::core::CoreWorker::GetObjects()
+    @     0x7f00ffe49950        160  ray::core::CoreWorker::Get()
+    @     0x7f00ffd73990        272  __pyx_pw_3ray_7_raylet_10CoreWorker_35get_objects()
+    @     0x563042a3ae0e  (unknown)  PyObject_Vectorcall
+    @ ... and at least 4 more frames
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474: *** SIGTERM received at time=1789456331 on cpu 110 ***
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474: PC: @     0x7f01a3ee9d71  (unknown)  (unknown)
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f01a3e96330  1549200928  (unknown)
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f01a3eecc8e        224  pthread_cond_timedwait
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f00fffa882f       1184  ray::core::GetRequest::Wait()
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f00fffaa987       1328  ray::core::CoreWorkerMemoryStore::GetImpl()
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f00fffab3d9         64  ray::core::CoreWorkerMemoryStore::Get()
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f00fffab5df        208  ray::core::CoreWorkerMemoryStore::Get()
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f00ffe48cc6       1488  ray::core::CoreWorker::GetObjects()
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f00ffe49950        160  ray::core::CoreWorker::Get()
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x7f00ffd73990        272  __pyx_pw_3ray_7_raylet_10CoreWorker_35get_objects()
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @     0x563042a3ae0e  (unknown)  PyObject_Vectorcall
+[2026-09-15 07:12:11,957 E 37630 37630] logging.cc:474:     @ ... and at least 4 more frames
