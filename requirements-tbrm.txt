@@ -5,7 +5,7 @@
 # NOTE: `verl` and `TransferQueue` are installed separately as editable packages (see README.md).
 #
 absl-py==2.4.0
-accelerate==1.14.0
+accelerate==1.15.0
 addict==2.4.0
 aiohappyeyeballs==2.6.2
 aiohttp==3.14.3
