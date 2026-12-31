@@ -198,12 +198,26 @@ class ActorConfig(BaseConfig):
     #                   actor v_s1_lse at rollout time), persisted in the dataset
     #   'tbrm'        - simplified TBRM (no reference statistics)
     #   'reval'       - REVAL variant
+    #   'sao_token'   - SAO-token actor loss: clipped PPO surrogate with
+    #                   per-token suffix advantages + log-partition correction
+    #                   (L = L_PPO + L_U); uses traj_level_rewards_ref as the
+    #                   frozen reward_ref baseline and needs per-token reference
+    #                   log-partitions (ref_logsumexp computed by the trainer).
     tbrm_loss_type: str = "brm"
 
     # Coefficient of traj_level_rewards_ref in lambda-BRM:
     #   value = kl_coef * (v_s1_lse - v_s1_lse_ref) + lambda_brm_lambda * traj_level_rewards_ref
     # Only used when tbrm_loss_type='lambda_brm'; original BRM is the lambda=1 case.
     lambda_brm_lambda: float = 1.0
+
+    # SAO-token loss hyper-parameters (only used when tbrm_loss_type='sao_token').
+    # Defaults match the SAO-token config: PPO ratio clip to
+    # [1 - eps_clip_low, 1 + eps_clip_high] and DIS keep band
+    # [dis_lower, dis_upper] on pi_prox / pi_behave.
+    sao_token_eps_clip_low: float = 0.3
+    sao_token_eps_clip_high: float = 5.0
+    sao_token_dis_lower: float = 0.3
+    sao_token_dis_upper: float = 5.0
 
     # Store global batch info for loss aggregation:
     # dp_size: data parallel size

@@ -216,6 +216,9 @@ bash examples/tbrm_trainer/run_ref_precompute_qwenmath.sh
 # TBRM 损失
 bash examples/tbrm_trainer/run_tbrm_qwenmath.sh
 
+# SAO-token 损失（L_PPO + L_U，相同超参，只改 actor.tbrm_loss_type=sao_token）
+bash examples/tbrm_trainer/run_sao_token_qwenmath.sh
+
 # 其它对比损失（相同超参，只改 actor.tbrm_loss_type）
 bash examples/tbrm_trainer/run_brm_qwenmath.sh
 bash examples/tbrm_trainer/run_reval_qwenmath.sh

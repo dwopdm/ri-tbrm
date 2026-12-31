@@ -83,8 +83,8 @@ from verl.utils.offline_data import (
     to_python as _to_python,
 )
 from verl.utils.py_functional import rename_dict
-from verl.workers.utils.padding import response_from_nested
-from verl.workers.utils.tbrm_loss import tbrm_loss
+from verl.workers.utils.padding import response_from_nested, response_to_nested
+from verl.workers.utils.tbrm_loss import compute_sao_token_advantages, tbrm_loss
 
 logger = logging.getLogger(__name__)
 logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "INFO"))
@@ -148,6 +148,10 @@ class TBRMPPOTrainer(PPOTrainerSync):
         assert lora_rank <= 0 and config.actor_rollout_ref.model.get("lora_adapter_path") is None, (
             "TBRM requires a dedicated reference policy worker (LoRA ref-in-actor is not supported)"
         )
+        if str(config.actor_rollout_ref.actor.get("tbrm_loss_type", "brm")) == "sao_token":
+            assert float(config.algorithm.kl_ctrl.kl_coef) > 0, (
+                "SAO-token requires a positive algorithm.kl_ctrl.kl_coef (beta)"
+            )
         super().__init__(config)
         # TBRM is critic-free; force the reference policy worker even though
         # need_reference_policy() is False (KL is a metric only, not a loss term).
@@ -225,6 +229,16 @@ class TBRMPPOTrainer(PPOTrainerSync):
         """
         loss_type = str(self.config.actor_rollout_ref.actor.get("tbrm_loss_type", "brm"))
         return loss_type == "rollout_brm"
+
+    def _uses_sao_token_loss(self) -> bool:
+        """Whether the actor loss is the SAO-token loss (``tbrm_loss_type=sao_token``).
+
+        SAO-token needs per-token reference log-partitions (``ref_logsumexp``)
+        and the batch-start actor log-probs / log-partitions (``prox_logp`` /
+        ``tbrm_u_prox``) to build suffix advantages before the actor update.
+        """
+        loss_type = str(self.config.actor_rollout_ref.actor.get("tbrm_loss_type", "brm"))
+        return loss_type == "sao_token"
 
     def _should_build_ref_cache(self) -> bool:
         """Whether ``on_init_end`` must (re)run the reference precompute.
@@ -1475,9 +1489,18 @@ class TBRMPPOTrainer(PPOTrainerSync):
         with marked_timer("ref", timing_raw, color="olive"):
             batch = self._compute_ref_log_prob(batch, metrics=metrics)
 
+        # 4b. SAO-token: batch-start actor log-probs / log-partitions (pi_0, U_0)
+        if self._uses_sao_token_loss():
+            with marked_timer("prox", timing_raw, color="blue"):
+                batch = self._compute_prox_log_prob(batch, metrics=metrics)
+
         # 5. attach TBRM reference statistics + trajectory-level rewards
         with marked_timer("tbrm_ref_stats", timing_raw):
             batch = self._attach_tbrm_ref_stats(batch, metrics=metrics)
+
+        # 5b. SAO-token: suffix advantages A_t and partition coefficients
+        if self._uses_sao_token_loss():
+            batch = self._attach_sao_token_fields(batch, metrics=metrics)
 
         # 6. update actor with the TBRM loss (no critic / advantage / old_log_prob)
         if self.config.trainer.critic_warmup <= self.global_steps:
@@ -1579,6 +1602,147 @@ class TBRMPPOTrainer(PPOTrainerSync):
             batch_size=len(batch),
         )
         batch = tq.kv_batch_put(keys=batch.keys, partition_id=batch.partition_id, fields=output)
+        return batch
+
+    # ------------------------------ SAO-token ------------------------------
+
+    def _compute_ref_log_prob(self, batch: KVBatchMeta, metrics: dict) -> KVBatchMeta:
+        """Reference log-probs; SAO-token also stores per-token reference log-partitions.
+
+        Identical to ``PPOTrainer._compute_ref_log_prob`` for every other loss
+        type.  For ``tbrm_loss_type=sao_token`` the reference forward runs with
+        ``calculate_logsumexp=True`` and the per-token ``U_ref(s_t)`` is stored as
+        ``ref_logsumexp`` (same response alignment as ``ref_log_prob``).
+        """
+        if not self._uses_sao_token_loss():
+            return super()._compute_ref_log_prob(batch, metrics)
+
+        metadata = {
+            "calculate_entropy": False,
+            "calculate_logsumexp": True,
+            "compute_loss": False,
+            "temperature": self.config.actor_rollout_ref.rollout.temperature,
+        }
+        if self.ref_in_actor:
+            metadata["no_lora_adapter"] = True
+        batch.extra_info.update(metadata)
+        if self.ref_in_actor:
+            output = self.actor_rollout_wg.compute_log_prob(batch)
+        else:
+            output = self.ref_policy_wg.compute_ref_log_prob(batch)
+        assert len(output) == len(batch)
+
+        data = tq.kv_batch_get(
+            keys=batch.keys,
+            partition_id=batch.partition_id,
+            select_fields=["log_probs", "logsumexp", "response_mask"],
+        )
+        data["ref_log_prob"] = response_from_nested(data.pop("log_probs"), data["response_mask"])
+        data["ref_logsumexp"] = response_from_nested(data.pop("logsumexp"), data["response_mask"])
+        tq.kv_batch_put(
+            keys=batch.keys,
+            partition_id=batch.partition_id,
+            fields=data.select("ref_log_prob", "ref_logsumexp"),
+        )
+        return batch
+
+    def _compute_prox_log_prob(self, batch: KVBatchMeta, metrics: dict) -> KVBatchMeta:
+        """SAO-token: recompute batch-start actor log-probs and log-partitions.
+
+        Mirrors PPO's ``old_log_prob`` recompute: the actor forward runs before
+        any optimizer step of this batch, so ``prox_logp`` / ``tbrm_u_prox`` are
+        the proximal (pi_0 / U_0) statistics used to build the SAO-token suffix
+        advantages.
+        """
+        batch.extra_info.update(
+            {
+                "calculate_entropy": False,
+                "calculate_logsumexp": True,
+                "compute_loss": False,
+                "temperature": self.config.actor_rollout_ref.rollout.temperature,
+            }
+        )
+        output = self.actor_rollout_wg.compute_log_prob(batch)
+        assert len(output) == len(batch)
+
+        data = tq.kv_batch_get(
+            keys=batch.keys,
+            partition_id=batch.partition_id,
+            select_fields=["log_probs", "logsumexp", "response_mask"],
+        )
+        data["prox_logp"] = response_from_nested(data.pop("log_probs"), data["response_mask"])
+        data["tbrm_u_prox"] = response_from_nested(data.pop("logsumexp"), data["response_mask"])
+        batch = tq.kv_batch_put(
+            keys=batch.keys,
+            partition_id=batch.partition_id,
+            fields=data.select("prox_logp", "tbrm_u_prox"),
+        )
+        return batch
+
+    def _attach_sao_token_fields(self, batch: KVBatchMeta, metrics: dict) -> KVBatchMeta:
+        """SAO-token batch preparation: suffix advantages and partition coefficients.
+
+        Runs over the full (global) batch, so the PPO advantages are standardized
+        over all valid action tokens of the batch (matching SAO-token's batch
+        advantage normalization).  With beta = ``algorithm.kl_ctrl.kl_coef``::
+
+            S_t = sum_{j>=t} [log pi_0(a_j|s_j) - log pi_ref(a_j|s_j)]
+            A_t = R - B_t - beta * [U_0(s_t) - U_ref(s_t)] - beta * S_t
+
+        ``B_t`` is the frozen per-prompt ``reward_ref`` baseline
+        (``traj_level_rewards_ref``).  Attaches:
+
+        * ``advantages``: ``A_t`` standardized over valid tokens (PPO term);
+        * ``sao_u_grad``: ``-beta * A_t`` (raw, unnormalized; L_U coefficient).
+
+        ``prox_logp`` / ``tbrm_u_prox`` / ``ref_logsumexp`` were stored by the
+        earlier forward passes and are selected by the loss.
+        """
+        fields = [
+            "response_mask",
+            "prox_logp",
+            "tbrm_u_prox",
+            "ref_log_prob",
+            "ref_logsumexp",
+            "traj_level_scores",
+            "traj_level_rewards_ref",
+        ]
+        data = tq.kv_batch_get(keys=batch.keys, partition_id=batch.partition_id, select_fields=fields)
+        response_mask = data["response_mask"]
+        padded = data.select(*fields).to_padded_tensor(padding=0.0)
+        mask = padded["response_mask"].bool()
+        beta = float(self.config.algorithm.kl_ctrl.kl_coef)
+        out = compute_sao_token_advantages(
+            prox_logp=padded["prox_logp"],
+            tbrm_u_prox=padded["tbrm_u_prox"],
+            ref_log_prob=padded["ref_log_prob"],
+            ref_logsumexp=padded["ref_logsumexp"],
+            traj_level_scores=padded["traj_level_scores"],
+            traj_level_rewards_ref=padded["traj_level_rewards_ref"],
+            eos_mask=mask,
+            kl_coef=beta,
+        )
+        output = TensorDict(
+            {
+                "advantages": response_to_nested(out["advantages"], response_mask),
+                "sao_u_grad": response_to_nested(out["sao_u_grad"], response_mask),
+            },
+            batch_size=len(batch),
+        )
+        batch = tq.kv_batch_put(keys=batch.keys, partition_id=batch.partition_id, fields=output)
+
+        m = mask.to(torch.float32)
+        denom = m.sum().clamp_min(1.0)
+        baseline = padded["traj_level_rewards_ref"].float().reshape(-1, 1)
+        metrics.update(
+            {
+                "tbrm/sao_token_advantage_mean": float(out["advantage_mean"]),
+                "tbrm/sao_token_advantage_std": float(out["advantage_std"]),
+                "tbrm/sao_token_suffix_log_ratio_mean": float((out["suffix_log_ratio"] * m).sum() / denom),
+                "tbrm/sao_token_correction_mean": float((out["correction"] * m).sum() / denom),
+                "tbrm/sao_token_baseline_mean": float((baseline * m).sum() / denom),
+            }
+        )
         return batch
 
     def _update_actor_tbrm(self, batch: KVBatchMeta, metrics: dict) -> KVBatchMeta:

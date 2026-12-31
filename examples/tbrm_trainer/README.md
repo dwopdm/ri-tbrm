@@ -213,6 +213,51 @@ value = kl_coef * (v_s1_lse - v_s1_lse_at_first_rollout) + first_rollout_reward_
 > `tbrm_rollout_v_s1_lse` 两列）。建议先备份数据；重启训练时会从这两列恢复锚点，
 > 已写入的锚点不会被覆盖。
 
+## SAO-token：逐 token 后缀优势 + log-partition 校正（`tbrm_loss_type=sao_token`）
+
+`examples/tbrm_trainer/run_sao_token_qwenmath.sh` 与 `run_tbrm_qwenmath.sh`
+**只差损失**（`actor_rollout_ref.actor.tbrm_loss_type=sao_token`，其余数据/模型/
+优化器/rollout 参数完全相同）。它把 TBRM 的轨迹级平方残差换成 SAO-token 的
+actor 损失（reward 单位，$\beta$ = `algorithm.kl_ctrl.kl_coef` = `BETA`）：
+
+```
+S_t     = sum_{j>=t} [log pi_0(a_j|s_j) - log pi_ref(a_j|s_j)]
+V_t(θ)  = beta * [U_θ(s_t) - U_ref(s_t)]
+A_t     = R - B_t - V_t(θ_0) - beta * S_t
+L_U     = -(1/M) sum_t sg(A_t) * V_t(θ)
+L       = L_PPO + L_U
+```
+
+- $U_\theta(s_t)$ / $U_0(s_t)$ / $U_{\rm ref}(s_t)$：每个动作位置上的 token 级
+  logsumexp（`calculate_logsumexp=True`），分别来自当前 actor forward、
+  批首 actor recompute（`prox_logp` / `tbrm_u_prox`）和 ref forward
+  （`ref_logsumexp`，仅 `sao_token` 模式额外计算）。
+- $B_t$：`traj_level_rewards_ref`（parquet 的 `tbrm_ref_reward_mean` 列，逐 prompt
+  的参考奖励均值，广播到该回答的每个 token），即 SAO-token 的冻结 `reward_ref`
+  baseline；`R` 是 `traj_level_scores`。
+- $L_{\rm PPO}$：使用在**全 batch 有效 token 上标准化**的 $A_t$ 与
+  `ratio = exp(logpi_theta - prox_logp)`，ratio 裁剪到
+  `[1 - sao_token_eps_clip_low, 1 + sao_token_eps_clip_high]`（默认 `[0.7, 6.0]`）；
+  若 batch 里有 `rollout_log_probs`，DIS 以 `w_t = exp(prox_logp - rollout_log_probs)`
+  （带内 `[sao_token_dis_lower, sao_token_dis_upper]` = `[0.3, 5.0]`）加权 PPO 项，
+  带外 PPO 权重为 0；**`L_U` 不使用 DIS，覆盖所有有效动作**，且用原始 $A_t$
+  （`sao_u_grad = -beta * A_t`）。
+- 同步 on-policy 且每步只做一次整批更新（`PPO_MINI_BATCH_SIZE == TRAIN_BATCH_SIZE`、
+  `ppo_epochs=1`）时，`prox_logp == log_prob.detach()`，PPO ratio 恒为 1（裁剪不生效），
+  PPO 项梯度为 `-A_hat_t * grad log pi_theta`；`L_U` 的梯度只经 `log_partition` 传回
+  logits：`∂L_U/∂U_θ(s_t) = -beta * A_t / M`。
+- `M` 为全局有效动作 token 数（`batch_num_tokens`），损失按 verl 的 `token-mean`
+  约定做 DP/micro-batch 归一化（与 PPO 的 `agg_loss` 一致）。
+- 训练日志：`actor/sao_token_pg_loss`、`actor/sao_token_partition_loss`、
+  `actor/sao_token_clip_frac`、`actor/sao_token_dis_mask_ratio` 等；trainer 侧
+  `tbrm/sao_token_*` 记录 $A_t$ 的均值/标准差、suffix log-ratio 与 correction 均值。
+- `sao_token` 要求 `kl_coef`（$\beta$）为正；除曲线上的差异外，其余 ref 统计列
+  （`tbrm_ref_reward_mean`）与其他 TBRM/BRM 实验完全复用。
+- 当前 `sao_token` 只在在线同步 TBRM trainer（`trainer.v1.trainer_mode=tbrm`，
+  如 `run_sao_token_qwenmath.sh`）里接线；offline / off-policy trainer 未接入。
+  由于 `prox_logp` 用批首 actor recompute 得到，每步会多一次 actor forward（与 PPO
+  的 `old_log_prob` recompute 同量级）。
+
 ## 注意事项与限制
 
 - **ref policy 使用 actor 的初始权重**（标准 PPO 参考语义）。新版配置没有独立的
@@ -220,7 +265,8 @@ value = kl_coef * (v_s1_lse - v_s1_lse_at_first_rollout) + first_rollout_reward_
   这与旧版 `ref_model_path` 可指向不同模型的行为不同
 - **KL 仅是 metric**：对纯 `tbrm`/`reval`，`algorithm.kl_ctrl.kl_coef`（`BETA`）主要影响日志里的
   KL 统计；对 `brm`/`lambda_brm`/`rollout_brm`，`kl_coef` 同时进入 value 参数化
-  （loss 中仍保留 `kl_coef * kl` 项）
+  （loss 中仍保留 `kl_coef * kl` 项）；对 `sao_token`，`kl_coef` 是 $\beta$，进入
+  value 参数化与 `L_U`（要求为正）
 - **`PPO_MINI_BATCH_SIZE` 必须等于 `TRAIN_BATCH_SIZE`**：旧 TBRM 语义是每步一个整批更新
   （`actor_mini_batch_size == train_batch_size`），损失的全局归一化依赖这一点
 - TBRM 强制 `algorithm.adv_estimator=none`、`use_kl_in_reward=False`、
@@ -248,3 +294,6 @@ bash examples/tbrm_trainer/run.sh
 | `examples/tbrm_trainer/run.sh` | 新增：启动脚本（阶段 2：RL 训练；列缺失时兼容单阶段） |
 | `examples/tbrm_trainer/run_ref_precompute.sh` | 新增：阶段 1 脚本（仅预计算 ref 统计并写回 parquet，`algorithm.ref_infer_only=True`） |
 | `examples/data_preprocess/tbrm_math.py` | 新增：数据预处理 |
+| `verl/workers/utils/tbrm_loss.py` + `verl/trainer/ppo/v1/tbrm_trainer.py` | 新增：`tbrm_loss_type=sao_token`（`compute_sao_token_advantages` / `compute_policy_sao_token_loss`，ref 逐 token `ref_logsumexp`，批首 actor `prox_logp`/`tbrm_u_prox`） |
+| `examples/tbrm_trainer/run_sao_token_qwenmath.sh` | 新增：Qwen2.5-Math-7B SAO-token 脚本（与 `run_tbrm_qwenmath.sh` 相同参数，仅 `tbrm_loss_type=sao_token`） |
+| `tests/trainer/ppo/test_sao_token_loss_on_cpu.py` | 新增：SAO-token loss 公式/梯度/DIS/DP 归一化的 CPU 单测 |
