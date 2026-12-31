@@ -228,6 +228,11 @@ L_U     = -(1/M) sum_t sg(A_t) * V_t(θ)
 L       = L_PPO + L_U
 ```
 
+若希望实验名（`trainer.experiment_name`）和保存目录（`trainer.default_local_dir`）
+都直接使用 `sao-token`，用 `examples/tbrm_trainer/run_sao_token.sh`：其余超参与
+本脚本完全一致，只是 `EXPERIMENT_NAME=sao-token`、`SAVE_DIR=./sao-token`、
+`SWANLAB_LOG_DIR=swanlog_sao-token`。
+
 - $U_\theta(s_t)$ / $U_0(s_t)$ / $U_{\rm ref}(s_t)$：每个动作位置上的 token 级
   logsumexp（`calculate_logsumexp=True`），分别来自当前 actor forward、
   批首 actor recompute（`prox_logp` / `tbrm_u_prox`）和 ref forward
@@ -296,4 +301,5 @@ bash examples/tbrm_trainer/run.sh
 | `examples/data_preprocess/tbrm_math.py` | 新增：数据预处理 |
 | `verl/workers/utils/tbrm_loss.py` + `verl/trainer/ppo/v1/tbrm_trainer.py` | 新增：`tbrm_loss_type=sao_token`（`compute_sao_token_advantages` / `compute_policy_sao_token_loss`，ref 逐 token `ref_logsumexp`，批首 actor `prox_logp`/`tbrm_u_prox`） |
 | `examples/tbrm_trainer/run_sao_token_qwenmath.sh` | 新增：Qwen2.5-Math-7B SAO-token 脚本（与 `run_tbrm_qwenmath.sh` 相同参数，仅 `tbrm_loss_type=sao_token`） |
+| `examples/tbrm_trainer/run_sao_token.sh` | 新增：同上，仅实验名 `sao-token`、保存目录 `./sao-token`、SwanLab 日志目录 `swanlog_sao-token` |
 | `tests/trainer/ppo/test_sao_token_loss_on_cpu.py` | 新增：SAO-token loss 公式/梯度/DIS/DP 归一化的 CPU 单测 |
